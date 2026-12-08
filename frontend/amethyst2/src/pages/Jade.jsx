@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import Feedback from '../features/shared/Feedback';
 import JadeEcosystem from '../components/JadeEcosystem';
+import { SectionHelp } from '../components/FeatureGuide';
 
 const sections = ['Approvals', 'Ecosystem', 'Workers & Verification', 'Board & Directives'];
 const labels = { queued: 'Queued', running: 'Processing', needs_context: 'Needs critical context', needs_review: 'Needs human review', awaiting_approval: 'Awaiting admin approval', completed: 'Completed', failed: 'Failed', denied: 'Denied' };
@@ -112,6 +113,7 @@ function JadeWorkspace({ user, projects = [], members = [], q = '' }) {
     {status.data && !status.data.configured && <p className="jade-config-note" role="status">Set ANTHROPIC_API_KEY in the backend environment and restart the API to enable analysis. Credentials stay on the server.</p>}
     {showUpload && <UploadForm user={user} projects={projects} status={status.data} onCreated={id => { setSelected(id); setShowUpload(false); refresh(); }} />}
     <nav className="jade-sections" aria-label="Jade sections">{sections.map(name => <button key={name} aria-pressed={section === name} onClick={() => setSection(name)}>{name}</button>)}</nav>
+    <SectionHelp section={section} />
     <div className="jade-run-layout">
 
       <section className="jade-section" aria-label={section}>

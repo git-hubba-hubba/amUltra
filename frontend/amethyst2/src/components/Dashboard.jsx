@@ -14,6 +14,7 @@ import TaskHolder from '../pages/TaskHolder';
 import FileUploader from './FileUploader';
 import Cinemas from './Cinemas';
 import Jade from '../pages/Jade';
+import FeatureGuide from './FeatureGuide';
 import { useResource } from '../lib/useResource';
 
 export default function Dashboard({ user: initialUser, logout }) {
@@ -75,6 +76,7 @@ export default function Dashboard({ user: initialUser, logout }) {
           {session.error && <p className="error" role="alert">Access: {session.error}</p>}
           {members.error && <p className="error" role="alert">Members: {members.error}</p>}
           {projects.error && <p className="error" role="alert">Projects: {projects.error}</p>}
+          <FeatureGuide key={`guide-${currentDisplay}`} feature={currentDisplay} />
           <Page key={currentDisplay} {...context} />
         </main>
         <div className="gbRight" />

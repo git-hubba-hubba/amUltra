@@ -6,6 +6,7 @@ import AdminDashboard from './AdminDashboard';
 import TaskFreezeSurface from './TaskFreezeSurface';
 import Cinemas from './Cinemas';
 import ProjectAccess from '../features/workspace/ProjectAccess';
+import { SectionHelp } from './FeatureGuide';
 import { RecordDetail } from '../features/workspace/Records';
 import Feedback from '../features/shared/Feedback';
 
@@ -27,6 +28,7 @@ export default function Profile({ user, q, members, projects, onAccessChanged, l
       </div>
       <div className="profileSubNav">{[...(canReview ? ['Admin Dashboard'] : []), 'Tasks', 'Cinemas', 'Requests', 'Metrics'].map(name => <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>{name}</button>)}</div>
     </div>
+    <SectionHelp section={tab} />
     {canReview && tab === 'Admin Dashboard' && <AdminDashboard user={user} members={members} q={q} onChanged={() => { queue.refresh(); onIntakeChanged?.(); }} />}
     {tab === 'Tasks' && <>
       <section className="panel"><h2>Shared with you</h2><Feedback loading={notifications?.loading} error={notifications?.error} />

@@ -9,6 +9,15 @@
   --accent: #286888;
   --secondary: #36758f;
   --trim: #8dbdd3;
+  --warm: #a94712;
+  --warm-hover: #8e380d;
+  --warm-soft: #fff3e9;
+  --warm-line: #e9b994;
+  --on-warm: #ffffff;
+  --silver-soft: #f1f3f6;
+  --silver-line: #c6cdd6;
+  --silver-glint: #ffffff;
+  --silver-shadow: 0 3px 12px #2637470a;
   --danger: #9a4432;
   --success: #58633b;
   --shadow: 0 8px 28px #22668810;
@@ -27,6 +36,15 @@
   --accent: #9dd8f2;
   --secondary: #b9e3f5;
   --trim: #5f99b6;
+  --warm: #f4ad73;
+  --warm-hover: #ffc493;
+  --warm-soft: #352e2a;
+  --warm-line: #805b40;
+  --on-warm: #291b12;
+  --silver-soft: #2b3948;
+  --silver-line: #667587;
+  --silver-glint: #ffffff1f;
+  --silver-shadow: 0 3px 12px #00000024;
   --danger: #e3a18d;
   --success: #c0c99a;
   --shadow: 0 8px 28px #0002;
@@ -50,8 +68,8 @@
 }
 .app-theme .dashboard button:hover { color: var(--accent); border-color: var(--trim); background: var(--soft); }
 .app-theme .dashboard button.active, .app-theme .dashboard button[aria-pressed='true'] { color: var(--accent); border-color: var(--trim); background: var(--soft); }
-.app-theme .dashboard .primary, .app-theme .sign-in-button { background: var(--accent); color: var(--surface); border: 1px solid var(--trim); }
-.app-theme[data-theme='dark'] .dashboard .primary, .app-theme[data-theme='dark'] .sign-in-button { color: #122c3d; }
+.app-theme .dashboard .primary, .app-theme .sign-in-button { background: var(--warm); color: var(--on-warm); border: 1px solid var(--warm); }
+.app-theme .dashboard .primary:hover:not(:disabled), .app-theme .sign-in-button:hover:not(:disabled) { background: var(--warm-hover); color: var(--on-warm); border-color: var(--warm-hover); }
 .app-theme .dashboard .navIconButton, .app-theme .dashboard .stMain { background: transparent; }
 .app-theme .dashboard .stMain, .app-theme .stContent { font-size: clamp(14px, 1.6vw, 23px); }
 .app-theme .currentDisplay { color: var(--secondary); font-size: 20px; }
@@ -123,10 +141,10 @@
 .app-theme .dashboard progress::-webkit-progress-bar { background: var(--soft); border-radius: 8px; }
 .app-theme .dashboard progress::-webkit-progress-value { background: var(--accent); border-radius: 8px; }
 .app-theme .dashboard progress::-moz-progress-bar { background: var(--accent); }
-.app-theme .dateFilter:focus-within, .app-theme .dashboard :focus-visible { outline-color: var(--accent); }
+.app-theme .dateFilter:focus-within, .app-theme :focus-visible, .app-theme .dashboard :focus-visible { outline: 2px solid var(--warm); outline-offset: 3px; }
 .app-theme .form-message { color: var(--text); }
 .app-theme .entry-page .text-button:hover { color: var(--accent); }
-.app-theme .sign-in-button:hover { background: var(--secondary); }
+.app-theme .theme-toggle > span { color: var(--warm); }
 .app-theme .crystal-art { filter: hue-rotate(-20deg) saturate(.6); }
 .app-theme .crystal-button, .app-theme .crystal-button:hover { filter: drop-shadow(0 15px 35px #254e6855); }
 .app-theme .crystal-cracks { filter: drop-shadow(0 0 .6px #9dd8f2); }

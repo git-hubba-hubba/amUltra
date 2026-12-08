@@ -1,0 +1,41 @@
+.app-theme .dashboard .feature-guide {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+  padding: var(--card-padding);
+  border: 1px solid var(--silver-line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: inset 0 1px 0 var(--silver-glint);
+}
+.feature-guide-image { width: 100%; height: auto; margin-top: 8px; }
+.guide-image-back { fill: var(--silver-soft); }
+.guide-image-window { fill: var(--surface); stroke: var(--silver-line); }
+.guide-image-lines { fill: none; stroke: var(--silver-line); stroke-width: 2; stroke-linecap: round; }
+.guide-image-tile { fill: var(--warm-soft); stroke: var(--warm-line); }
+.guide-image-dot { fill: var(--warm); }
+.guide-image-muted-dot { fill: var(--silver-line); }
+.guide-image-symbol, .guide-image-check { fill: none; stroke: var(--warm); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.guide-image-check { stroke-width: 3; }
+.feature-guide-label { font-size: 11px; font-weight: 650; letter-spacing: .1em; color: var(--warm); }
+.app-theme .dashboard .feature-guide h2 { font-family: inherit; font-size: 20px; line-height: 1.4; font-weight: 600; margin: 4px 0 8px; }
+.app-theme .dashboard .feature-guide p { color: var(--muted); font-size: 14px; line-height: 1.65; margin: 0; max-width: 85ch; }
+.app-theme .dashboard .feature-guide-steps { margin: 16px 0 0; border-top: 1px solid var(--line); padding-top: 12px; }
+.feature-guide-steps summary { font-size: 13px; font-weight: 600; }
+.feature-guide-steps ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; margin: 12px 0 0; padding-left: 20px; }
+.feature-guide-steps li { padding-left: 4px; font-size: 13px; line-height: 1.6; }
+.feature-guide-steps li::marker { color: var(--warm); font-weight: 650; }
+.app-theme .dashboard .feature-section-help { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; margin: 0 0 24px; border: 1px solid var(--silver-line); border-radius: 8px; background: var(--silver-soft); }
+.feature-section-help .feature-guide-image { width: 64px; flex: 0 0 64px; margin: 0; }
+.app-theme .dashboard .feature-section-help p { font-size: 13px; line-height: 1.65; color: var(--muted); margin: 0; }
+@media (max-width: 1100px) {
+  .app-theme .dashboard .feature-guide { grid-template-columns: 128px minmax(0, 1fr); gap: 16px; }
+  .feature-guide-steps ol { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+@media (max-width: 560px) {
+  .app-theme .dashboard .feature-guide { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .feature-guide-image { width: 112px; margin: 0; }
+  .app-theme .dashboard .feature-guide h2 { font-size: 18px; }
+}
