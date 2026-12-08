@@ -1,0 +1,12 @@
+.tracker { min-width: 0; }
+.tracker h1 { margin: 0; }
+.tracker .panel { margin-bottom: 18px; }
+.tracker-notice { padding: 14px 18px; border: 1px solid #789b9e; border-radius: 10px; }
+.tracker .toolbar { flex-wrap: wrap; gap: 12px; align-items: end; }
+.tracker-grid { max-width: 100%; overflow: auto; max-height: 65vh; border: 1px solid #88979b66; border-radius: 10px; }
+.tracker-grid table { border-collapse: collapse; width: max-content; min-width: 100%; }
+.tracker-grid th, .tracker-grid td { padding: 10px; text-align: left; border: 1px solid #88979b44; }
+.tracker-grid th { position: sticky; top: 0; background: #e9edf0; color: #263b48; z-index: 1; }
+.tracker-grid th small { display: block; font-weight: normal; }
+.tracker-grid input, .tracker-grid select, .tracker-grid textarea { width: 100%; min-width: 140px; box-sizing: border-box; }
+.tracker-grid textarea { background: transparent; color: inherit; font: inherit; resize: vertical; }

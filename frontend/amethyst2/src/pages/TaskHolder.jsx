@@ -6,6 +6,7 @@ import { fieldsFor } from '../features/workspace/helpers';
 import Modal from '../features/shared/Modal';
 import RecordForm from '../features/shared/RecordForm';
 import Feedback from '../features/shared/Feedback';
+import { downloadTasks } from '../lib/taskExport';
 
 export default function TaskHolder({ user, q, members, projects }) {
   const [department, setDepartment] = useState('');
@@ -14,6 +15,17 @@ export default function TaskHolder({ user, q, members, projects }) {
   const [completion, setCompletion] = useState('non-completed');
   const [page, setPage] = useState(1);
   const [create, setCreate] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
+  const [exportMessage, setExportMessage] = useState('');
+  async function exportTasks() {
+    setExporting(true); setExportError(''); setExportMessage('');
+    try {
+      const count = await downloadTasks(members, projects);
+      setExportMessage(`Exported ${count} tasks to Excel.`);
+    } catch (error) { setExportError(error.message || 'Unable to export tasks. Please try again.'); }
+    finally { setExporting(false); }
+  }
   const [selected, setSelected] = useState(() => new URLSearchParams(window.location.search).get('task'));
   const [mode, setMode] = useState('');
   const params = new URLSearchParams({ q, department, priority, completion: 'all', page: '1', limit: '200', sort: 'priority' });
@@ -31,13 +43,17 @@ export default function TaskHolder({ user, q, members, projects }) {
   }
   function open(record, mode = '') { setSelected(record._id); setMode(mode); }
   return <>
+    <div className="workspace-page-heading"><div><h1>Tasks</h1><p>Review your work, update progress, or create a task.</p></div><div className="taskTools"><button disabled={exporting} onClick={exportTasks} title="Download all current tasks, including completed tasks, across all pages and filters">{exporting ? 'Exporting…' : 'Export all tasks to Excel'}</button><button className="primary" onClick={() => setCreate(true)}>New task</button></div></div>
+    {exportError && <p className="error" role="alert">{exportError}</p>}
+    {exportMessage && <p role="status">{exportMessage}</p>}
+    <details className="workspace-filter-panel"><summary>Filter tasks{department || due || priority || completion !== 'non-completed' ? ' · Filters applied' : ' · Active tasks'}</summary>
     <div className="taskNav">
       <div className="taskSlice"><input aria-label="Filter by department" placeholder="Department" value={department} onChange={filter(setDepartment)} /></div>
-      <div className="taskSlice"><label className="dateFilter">{due || 'Date'}<input aria-label="Filter by deadline" type="date" value={due} onChange={filter(setDue)} /></label></div>
-      <div className="taskSlice"><select aria-label="Filter by priority" value={priority} onChange={filter(setPriority)}><option value="">Priority</option>{['Critical', 'High', 'Medium', 'Low'].map(value => <option key={value}>{value}</option>)}</select></div>
-      <div className="taskSlice"><select aria-label="Filter by completion" value={completion} onChange={filter(setCompletion)}><option value="">All tasks</option><option value="completed">Completed</option><option value="non-completed">Non-completed</option></select></div>
+      <div className="taskSlice"><label className="dateFilter">{due || 'Due by'}<input aria-label="Filter by deadline" type="date" value={due} onChange={filter(setDue)} /></label></div>
+      <div className="taskSlice"><select aria-label="Filter by priority" value={priority} onChange={filter(setPriority)}><option value="">All priorities</option>{['Critical', 'High', 'Medium', 'Low'].map(value => <option key={value}>{value}</option>)}</select></div>
+      <div className="taskSlice"><select aria-label="Filter by completion" value={completion} onChange={filter(setCompletion)}><option value="">All tasks</option><option value="completed">Completed</option><option value="non-completed">Active tasks</option></select></div>
     </div>
-    <div className="taskTools"><button aria-pressed={completion === ''} onClick={() => { setCompletion(completion === '' ? 'non-completed' : ''); setPage(1); }}>{completion === '' ? 'Hide completed tasks' : 'Show all tasks'}</button><button onClick={() => { setDepartment(''); setDue(''); setPriority(''); setCompletion('non-completed'); setPage(1); }}>Clear filters</button><button onClick={() => setCreate(true)}>＋ New task</button></div>
+    <div className="taskTools"><button onClick={() => { setDepartment(''); setDue(''); setPriority(''); setCompletion('non-completed'); setPage(1); }}>Reset filters</button></div></details>
     <Feedback loading={tasks.loading} error={tasks.error} empty={!filteredTasks.length} />
     {visibleTasks.map(record => <Tasks key={record._id} record={record} user={user} open={open} refresh={refresh} />)}
     <div className="pagination"><span>{filteredTasks.length} tasks</span><button disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>Previous</button><span>Page {currentPage} of {pages}</span><button disabled={currentPage >= pages} onClick={() => setPage(currentPage + 1)}>Next</button></div>

@@ -59,8 +59,8 @@ export default function AuthGate({ children }) {
   return (
     <AuthFrame>
       <img className="login-logo" src={logo} alt="Amethyst" />
-      <p className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</p>
-      <h1>{signup ? 'Join Amethyst.' : 'Welcome inside.'}</h1>
+      <p className="eyebrow">YOUR WORKSPACE</p>
+      <h1>{signup ? 'Create an account' : 'Sign in to Amethyst'}</h1>
       <p className="entry-description">One place for your department’s work.</p>
       <form onSubmit={submit}>
         {signup && <>

@@ -7,6 +7,7 @@ import Meetings from '../pages/Meetings';
 import Projects from '../pages/Projects';
 import Roadmap from '../pages/Roadmap';
 import Overview from '../pages/Overview';
+import Tracker from '../pages/Tracker';
 import Calendar from './Calendar';
 import Profile from './Profile';
 import TaskHolder from '../pages/TaskHolder';
@@ -16,7 +17,7 @@ import Jade from '../pages/Jade';
 import { useResource } from '../lib/useResource';
 
 export default function Dashboard({ user: initialUser, logout }) {
-  const [currentDisplay, setCurrentDisplay] = useState('tasks');
+  const [currentDisplay, setCurrentDisplay] = useState(() => new URLSearchParams(window.location.search).has('task') ? 'tasks' : 'overview');
   const [search, setSearch] = useState('');
   const session = useResource('/auth/me');
   const notifications = useResource('/notifications');
@@ -40,7 +41,12 @@ export default function Dashboard({ user: initialUser, logout }) {
     window.addEventListener('focus', refreshAccess);
     return () => window.removeEventListener('focus', refreshAccess);
   }, [refreshAccess]);
+  function navigate(page) {
+    setCurrentDisplay(page);
+    setSearch('');
+  }
   const context = {
+    navigate,
     user: session.data || initialUser,
     q: search,
     members: members.data || [],
@@ -53,22 +59,23 @@ export default function Dashboard({ user: initialUser, logout }) {
   };
   const pages = {
     overview: Overview, meetings: Meetings, projects: Projects, concept: ConceptHub,
-    roadmap: Roadmap, tasks: TaskHolder, calendar: Calendar, profile: Profile,
+    tracker: Tracker, roadmap: Roadmap, tasks: TaskHolder, calendar: Calendar, profile: Profile,
     fileUploader: FileUploader, cinemas: Cinemas, members: MembersDashboard, jade: Jade,
   };
   const Page = pages[currentDisplay] || TaskHolder;
   return (
     <div className="dashboard" data-ecosystem={currentDisplay === 'jade' ? 'jade' : 'amethyst'}>
-      <Nav currentDisplay={currentDisplay} setCurrentDisplay={setCurrentDisplay} search={search} setSearch={setSearch} reviewCount={alerts.data?.count || 0} notificationCount={notifications.data?.unread || 0} />
+      <a className="skip-to-content" href="#workspace-content">Skip to content</a>
+      <Nav currentDisplay={currentDisplay} setCurrentDisplay={navigate} search={search} setSearch={setSearch} reviewCount={alerts.data?.count || 0} notificationCount={notifications.data?.unread || 0} />
       <div className="ghadbhadi">
         <aside className="gbLeft">
-          <LeftBar currentDisplay={currentDisplay} setCurrentDisplay={setCurrentDisplay} />
+          <LeftBar currentDisplay={currentDisplay} setCurrentDisplay={navigate} />
         </aside>
-        <main className="gbMid">
+        <main className="gbMid" id="workspace-content" tabIndex={-1}>
           {session.error && <p className="error" role="alert">Access: {session.error}</p>}
           {members.error && <p className="error" role="alert">Members: {members.error}</p>}
           {projects.error && <p className="error" role="alert">Projects: {projects.error}</p>}
-          <Page key={currentDisplay === 'jade' ? 'jade' : `${currentDisplay}:${search}`} {...context} />
+          <Page key={currentDisplay} {...context} />
         </main>
         <div className="gbRight" />
       </div>
