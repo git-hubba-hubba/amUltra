@@ -1,9 +1,29 @@
-const labels = { overview: 'Home', tracker: 'Tracker', tasks: 'Tasks', projects: 'Projects', calendar: 'Calendar', profile: 'My account', fileUploader: 'Import tasks', meetings: 'Meetings', members: 'Team', roadmap: 'Roadmap', concept: 'Ideas', jade: 'Jade analysis', cinemas: 'Reviews & approvals' };
+import tasksIcon from '../assets/icons/tasks.svg'
+import uploadIcon from '../assets/icons/upload.png'
+import calendarIcon from '../assets/icons/calendar.png'
+import membersIcon from '../assets/icons/members.png'
 export default function Nav({ currentDisplay, setCurrentDisplay, search, setSearch, reviewCount = 0, notificationCount = 0 }) {
-  const label = labels[currentDisplay] || 'Workspace';
-  return <header className="navContainer workspace-header">
-    <button className="workspace-brand" onClick={() => setCurrentDisplay('overview')} aria-label="Amethyst home">◇ <strong>Amethyst</strong></button>
-    <label className="workspace-search"><span className="visuallyHidden">Search {label}</span><input type="search" placeholder={`Search ${label.toLowerCase()}…`} value={search} onChange={event => setSearch(event.target.value)} maxLength={200} /></label>
-    <button className="workspace-account" onClick={() => setCurrentDisplay('profile')} aria-current={currentDisplay === 'profile' ? 'page' : undefined}>My account{reviewCount + notificationCount > 0 && <span className="workspace-count" aria-label={`${reviewCount} tasks need approval, ${notificationCount} unread notifications`}>{reviewCount + notificationCount}</span>}</button>
-  </header>;
+  return (
+    <nav className="navContainer" aria-label="Main navigation">
+      <div className="leftNav">
+        <button className="navIconButton" title="Tasks" aria-label="Tasks" onClick={() => setCurrentDisplay('tasks')}>
+          <img src={tasksIcon} alt="Tasks" className="navIcons" />
+        </button>
+        <button className="navIconButton" title="File uploader" aria-label="File uploader" onClick={() => setCurrentDisplay('fileUploader')}>
+          <img src={uploadIcon} alt="Upload" className="navIcons" />
+        </button>
+      </div>
+      <input type="search" className="navNput" placeholder={currentDisplay === 'jade' ? 'Search Jade' : 'Search Amethyst'} aria-label={currentDisplay === 'jade' ? 'Search Jade analyses and agents' : 'Search Amethyst'} value={search} onChange={event => setSearch(event.target.value)} maxLength={200} />
+      <div className="leftNav">
+        <button className="navIconButton" title="Calendar" aria-label="Calendar" onClick={() => setCurrentDisplay('calendar')}>
+          <img src={calendarIcon} alt="Calendar" className="navIcons" />
+        </button>
+        <button className="navIconButton" title="My profile" aria-label="My profile" onClick={() => setCurrentDisplay('profile')}>
+          {reviewCount + notificationCount > 0 && <span className="reviewNotification" role="status" title={`${reviewCount} tasks need your approval · ${notificationCount} unread task notifications`}>{reviewCount + notificationCount}<span className="visuallyHidden">{reviewCount} tasks need your approval; {notificationCount} unread task notifications</span></span>}
+          <img src={membersIcon} alt="Profile" className="navIcons" />
+        </button>
+        <p className="currentDisplay" aria-live="polite">{currentDisplay === 'jade' ? 'Jade' : currentDisplay}</p>
+      </div>
+    </nav>
+  );
 }
