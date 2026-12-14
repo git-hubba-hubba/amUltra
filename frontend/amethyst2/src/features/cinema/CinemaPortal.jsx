@@ -4,6 +4,7 @@ import { benefitTotals, cinemaPhases, readable, money } from '../../lib/cinema';
 import Feedback from '../shared/Feedback';
 import Modal from '../shared/Modal';
 import CinemaGuide from './CinemaGuide';
+import CinemaDemo from './CinemaDemo';
 import CinemaIdeaForm from './CinemaIdeaForm';
 import CinemaWorkspace from './CinemaWorkspace';
 import AvpDashboard from './AvpDashboard';
@@ -15,12 +16,14 @@ export default function CinemaPortal({ user, members = [], projects = [], q = ''
   const [status, setStatus] = useState('');
   const [selected, setSelected] = useState(null);
   const [create, setCreate] = useState(false);
+  const [demo, setDemo] = useState(false);
   const cinemas = useResource(`/cinemas?${new URLSearchParams({ q, project, status, limit: '200' })}`, true);
   const items = cinemas.data?.items || [];
   const groups = new Map();
   for (const cinema of items) { const key = cinema.project || 'unlinked'; if (!groups.has(key)) groups.set(key, []); groups.get(key).push(cinema); }
   return <section className="cinema-portal">
-    <div className="workspace-page-heading"><div><span className="eyebrow">CAPITAL INNOVATION EXECUTION & MANAGEMENT</span><h1>Cinema portal</h1><p>Guide each project from idea submission to delivery and benefit realization.</p></div><button className="primary" onClick={() => setCreate(true)}>New idea</button></div>
+    <div className="workspace-page-heading"><div><span className="eyebrow">CAPITAL INNOVATION EXECUTION & MANAGEMENT</span><h1>Cinema portal</h1><p>Guide each project from idea submission to delivery and benefit realization.</p></div><div className="button-row"><button aria-pressed={demo} onClick={() => setDemo(current => !current)}>Demo mode</button><button className="primary" onClick={() => { setDemo(false); setCreate(true); }}>New idea</button></div></div>
+    {demo ? <CinemaDemo onClose={() => setDemo(false)} onCreate={() => { setDemo(false); setCreate(true); }} /> : <>
     <div className="cinema-tabs" aria-label="Cinema portal views">{['Projects','AVP dashboard','Guide & video'].map(label => <button key={label} aria-pressed={tab === label} onClick={() => { setTab(label); setSelected(null); }}>{label}</button>)}</div>
     {tab === 'Guide & video' ? <CinemaGuide /> : tab === 'AVP dashboard' ? <AvpDashboard user={user} members={members} q={q} /> : selected ? <CinemaWorkspace key={selected} id={selected} user={user} members={members} projects={projects} onClose={() => setSelected(null)} onChanged={cinemas.refresh} /> : <>
       <p className="cinema-callout">Track ideas and reviews saved in Amethyst. Add the official Cinema ID and link inside each idea to cross-reference the external process.</p>
@@ -34,6 +37,7 @@ export default function CinemaPortal({ user, members = [], projects = [], q = ''
         const active = stages.find(stage => stage.status === 'in_progress' || stage.status === 'blocked') || stages.find(stage => stage.status !== 'complete');
         return <article className="panel cinema-project-card" key={cinema._id}><span className="eyebrow">{cinema.officialNumber || cinema.sourceReference?.number || cinema.number}</span><h3>{cinema.title}</h3><div className="cinema-card-status"><span className="badge">{readable(cinema.status)}</span><span className={`cinema-health health-${cinema.healthStatus}`}>{readable(cinema.healthStatus || 'not_assessed')}</span></div><p>{cinema.idea?.type || cinema.description || 'Review and complete this idea’s details.'}</p><p>{cinemaPhases.find(phase => phase.key === active?.key)?.label || (progress === 100 ? 'Lifecycle complete' : 'Submission')} · {progress}% overall</p><progress aria-label={`${cinema.title} delivery progress`} max={100} value={progress} /><small>{stages.filter(stage => stage.status === 'complete').length}/{cinemaPhases.length} phases complete · {money(benefitTotals(cinema.benefits).total)} annual estimate</small><button className="primary" onClick={() => setSelected(cinema._id)}>Open project workspace</button></article>;
       })}</div></section>)}</>}
+    </>}
     </>}
     {create && <Modal title="New Cinema idea" onClose={() => setCreate(false)}><CinemaIdeaForm user={user} members={members} projects={projects} defaultProject={project} onSaved={record => { setCreate(false); setTab('Projects'); setSelected(record._id); cinemas.refresh(); }} /></Modal>}
   </section>;

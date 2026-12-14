@@ -60,7 +60,7 @@ const guides = {
   cinemas: {
     title: 'Guide each project through CINEMA', icon: 'reviews',
     description: 'The Cinema portal brings together idea forms, benefit calculations, approvals, documents, and the ten-phase project timeline.',
-    steps: ['Open Guide & video for the supplied walkthrough and job aid.', 'Create a project idea, complete its benefit calculations and documents, then submit it for review.', 'Track each phase, target date, review decision, and benefit estimate in the project workspace.'],
+    steps: ['Choose Demo mode for an interactive submission-to-completion walkthrough, or Guide & video for the supplied job aid.', 'Create a project idea, complete its benefit calculations and documents, then submit it for review.', 'Track each phase, target date, review decision, and benefit estimate in the project workspace.'],
   },
 };
 
