@@ -105,3 +105,25 @@
 .app-theme .workspace-shell .workspace-shortcuts button { background: linear-gradient(145deg, var(--surface), var(--silver-soft)); }
 .app-theme .workspace-shell .stats section { border-top: 2px solid var(--trim); }
 .app-theme .workspace-shell .workspace-account[aria-current='page'] { color: var(--accent); }
+
+/* Native file/date controls and long labels must fit their containing panels. */
+.workspace-shell :is(.toolbar, .record-form) > *,
+.workspace-shell .record-form :is(label, fieldset),
+.workspace-shell .tracker .panel > label { min-width: 0; }
+.workspace-shell input[type='file'] { display: block; width: 100%; max-width: 100%; min-width: 0; }
+.workspace-shell :is(.record-form, .toolbar) :is(input, select, textarea) { min-width: 0; max-width: 100%; }
+.workspace-shell .record-form fieldset { display: grid; gap: 16px; margin: 0; }
+.workspace-shell :is(.app-modal, .panel, .record-card) :is(h1, h2, h3, p, small, dd) { overflow-wrap: anywhere; }
+.workspace-shell .modal-heading { gap: 16px; align-items: flex-start; }
+.workspace-shell .modal-heading > h2 { min-width: 0; }
+.workspace-shell .modal-heading > button { flex-shrink: 0; }
+.workspace-shell .app-modal { max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); }
+@media (max-width: 760px) {
+  .workspace-shell .toolbar > label { flex: 1 1 180px; }
+  .workspace-shell .taskNav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .workspace-shell .taskSlice { width: 100%; }
+}
+@media (max-width: 400px) {
+  .workspace-shell .toolbar > label { flex-basis: 100%; }
+  .app-theme .workspace-shell .app-modal { padding: 20px 16px; }
+}
