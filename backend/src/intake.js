@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import multer from 'multer';
 import ExcelJS from 'exceljs';
+import { readContent, reviewContent } from './import-content.js';
 import { parse } from 'csv-parse/sync';
 import mongoose from 'mongoose';
 import { Batch, Proposal, Task, Meeting, Project, User, Roadmap } from './models.js';
@@ -23,8 +24,8 @@ const cellText=value=>value && typeof value==='object' ? value.text || (value.ri
 async function readSheets(file) {
  const filename = file.originalname;
  const sheets = {};
- if (/\.csv$/i.test(filename)) {
-  sheets.Sheet1 = parse(file.buffer.toString('utf8'), { bom: true, relax_column_count: true });
+ if (/\.(csv|tsv)$/i.test(filename)) {
+  sheets.Sheet1 = parse(file.buffer.toString('utf8'), { bom: true, relax_column_count: true, delimiter: /\.tsv$/i.test(filename) ? '\t' : ',' });
  } else if (/\.xlsx$/i.test(filename)) {
   const book = new ExcelJS.Workbook();
   await book.xlsx.load(file.buffer);
@@ -62,14 +63,27 @@ intake.post('/notes/import', upload.single('file'), async (req, res) => {
  res.status(201).json({ _id: batch._id, filename, items: items.filter(item => visibleProposal(req.user,item)), generated: 0, needsReview: items.length });
 });
 intake.post('/imports', upload.single('file'), async (req, res) => {
- requireValue(req.file, 'Select an XLSX or CSV file');
+ requireValue(req.file, 'Select a file to import');
  const project = req.body.project ? await getItem(req, Project, req.body.project) : null;
  const department = project?.department || req.body.department || req.user.department;
  const canAssign = isAdmin(req.user, department, project?._id);
  requireValue(department !== '*' && (canAssign || req.user.department === department), 'Department required', 403);
  const uploadAssignees = req.body.assignees ? await validateAssignees(req, req.body.assignees) : null;
  const filename = req.file.originalname;
- const sheets = await readSheets(req.file);
+ let sheets = {}, content = null;
+ try {
+  if (/\.(xlsx|csv|tsv)$/i.test(filename)) sheets = await readSheets(req.file);
+  else if (/\.json$/i.test(filename)) {
+   const value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(req.file.buffer));
+   const records = Array.isArray(value) ? value : Array.isArray(value.tasks) ? value.tasks : [value];
+   requireValue(records.length > 0 && records.length <= 4999 && records.every(row => row && typeof row === 'object' && !Array.isArray(row)), 'JSON requires an array of task objects');
+   const keys = [...new Set(records.flatMap(Object.keys))];
+   sheets.JSON = [keys, ...records.map(row => keys.map(key => row[key] == null ? '' : typeof row[key] === 'object' ? JSON.stringify(row[key]) : row[key]))];
+  }
+  else content = await readContent(req.file);
+ } catch {
+  content = [reviewContent(req.file, 'Automatic extraction failed or the required document/media service is unavailable. Review the original upload.')];
+ }
  const members = await User.find({ organization: req.user.organization, status: { $in: ['active', 'pending'] } }).select('name email');
  const mapping = {}, drafts = [];
  for (const [sheet, rows] of Object.entries(sheets)) {
@@ -88,10 +102,17 @@ intake.post('/imports', upload.single('file'), async (req, res) => {
     draft: normalized.draft, warnings: [...detected.warnings, ...normalized.warnings] });
   });
  }
- requireValue(drafts.length, 'No task rows were found below the spreadsheet headings');
+ if (content) {
+  if (!content.length) content = [reviewContent(req.file, 'No actionable content was recognized.')];
+  content.forEach((item, index) => {
+   if (uploadAssignees) { item.draft.assignees = uploadAssignees; item.draft.owner = uploadAssignees[0]; }
+   drafts.push({ ...scope(req), creator: req.user._id, department, project: project?._id, source: filename, row: index + 1, ...item });
+  });
+ }
+ if (!drafts.length) drafts.push({ ...scope(req), creator: req.user._id, department, project: project?._id, source: filename, row: 1, ...reviewContent(req.file, 'No task rows or actionable content could be recognized.') });
  let batchId;
  await mongoose.connection.transaction(async session => {
-  const [batch] = await Batch.create([{ ...scope(req), creator: req.user._id, department, project: project?._id, filename, sheets: Object.keys(sheets), rows: sheets, mapping, status: 'mapped' }], { session });
+  const [batch] = await Batch.create([{ ...scope(req), creator: req.user._id, department, project: project?._id, filename, sourceBytes: req.file.buffer, sourceContentType: req.file.mimetype, sheets: Object.keys(sheets), mapping, status: 'mapped' }], { session });
   batchId = batch._id;
   const proposals = await Proposal.insertMany(drafts.map(draft => ({ ...draft, batch: batchId })), { session });
   const complete = proposals.filter(proposal => !proposal.warnings.length);
@@ -102,6 +123,14 @@ intake.post('/imports', upload.single('file'), async (req, res) => {
  });
  const items = await Proposal.find({ batch: batchId, organization: req.user.organization }).sort({ row: 1 });
  res.status(201).json({ _id: batchId, filename, items: items.filter(item => visibleProposal(req.user,item)), generated: items.filter(item => item.status === 'approved').length, needsReview: items.filter(item => item.status === 'pending').length });
+});
+// Raw sources stay scoped to the administrators reviewing the import.
+intake.get('/imports/:id/file', async (req, res) => {
+ const batch = await getItem(req, Batch, req.params.id);
+ requireValue(isAdmin(req.user, batch.department, batch.project), 'Project or department admin required', 403);
+ const source = await Batch.findById(batch._id).select('+sourceBytes');
+ requireValue(source.sourceBytes, 'Original upload is unavailable for this older import', 404);
+ res.attachment(batch.filename).type('application/octet-stream').send(source.sourceBytes);
 });
 intake.post('/roadmap/import', upload.single('file'), async (req, res) => {
  requireValue(req.file, 'Select an XLSX or CSV file');

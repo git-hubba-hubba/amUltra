@@ -22,9 +22,10 @@ export function GeneratedTask({ item, user, members, refresh }) {
     } catch (error) { setError(error.message); } finally { setBusy(false); }
   }
   return <article className="panel generated-task">
-    <div className="section-heading"><h3>{item.draft.title || `Row ${item.row || ''}: task details needed`}</h3><span className="badge">{item.status === 'approved' ? 'Task created' : item.status === 'denied' ? 'Dismissed' : 'Needs admin approval'}</span></div>
+    <div className="section-heading"><h3>{item.draft.title || `Row ${item.row || ''}: task details needed`}</h3><span className="badge">{item.status === 'approved' ? 'Task created' : item.status === 'denied' ? 'Dismissed' : item.original?.kind === 'unrecognized' ? 'Needs admin interpretation' : 'Needs admin approval'}</span></div>
     <p>{item.draft.description}</p>
     <small>{item.source} · {item.department} · {date(item.draft.dueDate)}</small>
+    {item.batch && admin(user, item) && <p><a href={`/api/imports/${item.batch}/file`}>Download original upload</a></p>}
     {item.status === 'pending' && <><ActionForm path={`/proposals/${item._id}/assign`} onSaved={refresh} submitLabel="Save delegation without approving" transform={(_,form)=>({__v:item.__v,assignees:new FormData(form).getAll('assignees')})}><AssigneeSelect members={members} defaultValue={assignedIds(item.draft)} /></ActionForm><ul>{item.warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>
       {admin(user, item) ? <details><summary>Correct and approve</summary>
         <form className="record-form" onSubmit={event => { event.preventDefault(); review('approved', event.currentTarget); }}>
@@ -54,21 +55,21 @@ export default function FileUploader({ user, members, projects, q = '', onIntake
     const form = event.currentTarget;
     try {
       const result = await api('/imports', { method: 'POST', body: new FormData(form) });
-      setBatch(result); onIntakeChanged?.();
+      setBatch(result); proposals.refresh(); onIntakeChanged?.();
       form.elements.file.value = '';
     } catch (error) { setError(error.message); } finally { setBusy(false); }
   }
   return <>
-    <section className="panel"><h1>Import tasks</h1><p>Choose an Excel or CSV file. We recognize its columns and create complete tasks automatically. Missing or unclear information goes to the responsible admin.</p>
+    <section className="panel"><h1>Import tasks</h1><p>Upload any file up to 10 MB. Complete spreadsheet tasks are created automatically. Readable documents become task drafts; missing details, unfamiliar formats, and content that cannot be interpreted go to the Admin Dashboard with the original file. PDF, image, and media extraction requires the configured analysis or transcription service.</p>
       <form className="record-form" onSubmit={upload}>
         <label>Project<select name="project" value={project} onChange={event => setProject(event.target.value)}><option value="">No linked project</option>{projects.map(item => <option key={item._id} value={item._id}>{item.title}</option>)}</select></label>
         <label>Department<input name="department" key={project} defaultValue={projects.find(item => item._id === project)?.department || (user.department === '*' ? 'General' : user.department)} required readOnly={!!project}/></label>
-        <label>Spreadsheet<input name="file" type="file" accept=".xlsx,.csv" required/></label>
+        <label>File (up to 10 MB)<input name="file" type="file" required/></label>
         <AssigneeSelect members={members} />
         <button disabled={busy}>{busy ? 'Generating tasks…' : 'Upload and generate tasks'}</button>
       </form>{error && <p className="error" role="alert">{error}</p>}
     </section>
-    {batch && <p role="status">{batch.filename}: {proposals.data ? proposals.data.filter(item => item.status === 'approved').length : batch.generated} tasks created · {proposals.data ? proposals.data.filter(item => item.status === 'pending').length : batch.needsReview} need admin review.</p>}
+    {batch && <p role="status">{batch.filename}: {proposals.data ? proposals.data.filter(item => item.status === 'approved').length : batch.generated} tasks created · {batch.needsReview} need admin review.</p>}
     <p>Pending drafts are sent to the responsible admin’s profile → Admin Dashboard. They appear in current tasks after approval.</p>
     {batch && <>
       <h2>Created tasks</h2>

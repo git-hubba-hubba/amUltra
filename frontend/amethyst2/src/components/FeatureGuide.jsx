@@ -34,8 +34,8 @@ const guides = {
   },
   fileUploader: {
     title: 'Convert source material into task drafts', icon: 'import',
-    description: 'Import Excel or CSV files to create tasks. Complete rows become tasks automatically; incomplete drafts go to an authorized manager for review.',
-    steps: ['Choose an Excel or CSV spreadsheet.', 'Supply the source and project or department details requested.', 'Review the resulting drafts and warnings; an authorized manager can correct, assign, and approve them.'],
+    description: 'Upload any file to extract task drafts. Complete spreadsheet rows become tasks automatically; uncertain content and unreadable files go to the Admin Dashboard with their original upload.',
+    steps: ['Choose a file up to 10 MB.', 'Supply the source and project or department details requested.', 'Review the resulting drafts and warnings; an authorized manager can correct, assign, and approve them.'],
   },
   members: {
     title: 'Find the right people and responsibilities', icon: 'team',

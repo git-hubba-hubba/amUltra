@@ -17,9 +17,9 @@ export default function AdminDashboard({ user, members, q = '', onChanged }) {
   function refresh() { proposals.refresh(); onChanged?.(); }
   return <section aria-label="Admin Dashboard">
     <h2>Admin Dashboard</h2>
-    <p>Review pending task drafts before they appear in current tasks. Approve to create a task, or dismiss the draft.</p>
+    <p>Review extracted task drafts and unrecognized uploads. Download the original source, resolve missing details, then approve to create a task or dismiss the item.</p>
     <Feedback loading={proposals.loading} error={proposals.error} />
-    {proposals.data && <p role="status">{pending.length} tasks awaiting your approval.</p>}
+    {proposals.data && <p role="status">{pending.length} items awaiting your review.</p>}
     {proposals.data && !matching.length && <p>{pending.length ? 'No pending tasks match your search.' : 'No tasks awaiting approval.'}</p>}
     {matching.map(item => <GeneratedTask key={`${item._id}:${item.__v}`} item={item} user={user} members={members} refresh={refresh} />)}
   </section>;

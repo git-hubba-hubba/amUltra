@@ -421,8 +421,9 @@ test('XLSX imports all worksheets, preserves empty-row positions, and routes mis
   assert.equal(result.body.needsReview, 1);
   assert.equal(result.body.items.find(row => row.status === 'approved').row, 4);
   assert.ok(result.body.items.find(row => row.status === 'pending').warnings.includes('Missing deadline'));
-  const empty = await clients.Admin.post('/api/imports').field('department', 'Engineering').attach('file', Buffer.from('Task,Priority\n'), 'empty.csv').expect(400);
-  assert.match(empty.body.error, /No task rows/);
+  const empty = await clients.Admin.post('/api/imports').field('department', 'Engineering').attach('file', Buffer.from('Task,Priority\n'), 'empty.csv').expect(201);
+  assert.equal(empty.body.needsReview, 1);
+  assert.equal(empty.body.items[0].original.kind, 'unrecognized');
 });
 
 test('task sharing delivers a private notification without assigning ownership', async () => {
@@ -620,4 +621,46 @@ test('notes and spreadsheet uploads retain multiple delegates on drafts and publ
  assert.equal(upload.body.generated, 1);
  const task = await Task.findById(upload.body.items[0].task);
  assert.deepEqual(task.assignees.map(String), assignees);
+});
+
+test('universal imports retain originals and route unreadable files to scoped admin review', async () => {
+ const bytes = Buffer.from([0, 255, 1, 3, 7]);
+ const response = await clients.Alice.post('/api/imports').field('department', 'Engineering').attach('file', bytes, 'unknown.bin').expect(201);
+ assert.equal(response.body.generated, 0);
+ assert.equal(response.body.needsReview, 1);
+ assert.deepEqual(response.body.items, []);
+ const proposals = (await clients['Department admin'].get(`/api/proposals?batch=${response.body._id}`).expect(200)).body;
+ assert.equal(proposals.length, 1);
+ assert.equal(proposals[0].original.kind, 'unrecognized');
+ assert.equal(proposals[0].status, 'pending');
+ assert.ok(proposals[0].warnings.length);
+ const download = await clients['Department admin'].get(`/api/imports/${response.body._id}/file`).expect(200);
+ assert.deepEqual(download.body, bytes);
+ await clients.Alice.get(`/api/imports/${response.body._id}/file`).expect(403);
+ await clients['Foreign admin'].get(`/api/imports/${response.body._id}/file`).expect(404);
+ const batch = await Batch.findById(response.body._id);
+ assert.equal(batch.sourceBytes, undefined);
+ assert.ok((await clients['Department admin'].get('/api/intake-alerts').expect(200)).body.count > 0);
+});
+
+test('document tasks and malformed supported files are queued without losing their original uploads', async () => {
+ for (const [name, content, expected] of [['tasks.txt', '- Prepare report\n- Review delivery', 2], ['broken.xlsx', 'not an Excel archive', 1], ['blank.pdf', '%PDF-1.4 invalid', 1]]) {
+  const response = await clients.Alice.post('/api/imports').field('department', 'Engineering').attach('file', Buffer.from(content), name).expect(201);
+  assert.equal(response.body.generated, 0);
+  assert.equal(response.body.needsReview, expected);
+  const proposals = await Proposal.find({batch:response.body._id});
+  assert.equal(proposals.length, expected);
+  assert.ok(proposals.every(item => item.status === 'pending' && item.warnings.length));
+ }
+});
+
+test('structured JSON and TSV imports publish complete tasks with the original upload retained', async () => {
+ const row = { Task: 'Prepare report', Description: 'Delivery checklist', Priority: 'High', Difficulty: 3, 'Due Date': '2027-02-28', Owner: 'Alice' };
+ const sources = [['tasks.json', JSON.stringify([row])], ['tasks.tsv', `${Object.keys(row).join('\t')}\n${Object.values(row).join('\t')}`]];
+ for (const [name, content] of sources) {
+  const response = await clients.Admin.post('/api/imports').field('department', 'Engineering').attach('file', Buffer.from(content), name).expect(201);
+  assert.equal(response.body.generated, 1);
+  assert.equal(response.body.needsReview, 0);
+  assert.equal(await Task.countDocuments({sourceProposal:response.body.items[0]._id}), 1);
+ }
 });
