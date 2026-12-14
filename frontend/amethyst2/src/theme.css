@@ -1,52 +1,54 @@
-/* Shared glacier blue and white palette; existing component layouts and image assets stay intact. */
+/* Shared silver, sky blue, and yellow palette; purple and silver in dark mode. */
 .app-theme {
-  --bg: #f0f8fc;
-  --surface: #ffffff;
-  --soft: #e0f0f8;
-  --text: #203d50;
-  --muted: #526f81;
-  --line: #c5dfeC;
-  --accent: #286888;
-  --secondary: #36758f;
-  --trim: #8dbdd3;
-  --warm: #a94712;
-  --warm-hover: #8e380d;
-  --warm-soft: #fff3e9;
-  --warm-line: #e9b994;
-  --on-warm: #ffffff;
-  --silver-soft: #f1f3f6;
-  --silver-line: #c6cdd6;
+  --bg: #edf3f8;
+  --surface: #fafcfe;
+  --soft: #dfedf8;
+  --text: #233344;
+  --muted: #536779;
+  --line: #c4cfd9;
+  --accent: #245d85;
+  --secondary: #3a6380;
+  --trim: #d8b439;
+  --warm: #f1d469;
+  --warm-hover: #e6c34f;
+  --warm-soft: #fff6d4;
+  --warm-line: #d8b439;
+  --warm-text: #71560c;
+  --on-warm: #302a17;
+  --silver-soft: #e8edf2;
+  --silver-line: #c4cfd9;
   --silver-glint: #ffffff;
   --silver-shadow: 0 3px 12px #2637470a;
-  --danger: #9a4432;
-  --success: #58633b;
-  --shadow: 0 8px 28px #22668810;
+  --danger: #a43d39;
+  --success: #35664b;
+  --shadow: 0 8px 28px #304a6010;
   color: var(--text);
   background: var(--bg);
   min-height: 100vh;
   color-scheme: light;
 }
 .app-theme[data-theme='dark'] {
-  --bg: #10212e;
-  --surface: #192f40;
-  --soft: #233f52;
-  --text: #e0f0f8;
-  --muted: #aecbdc;
-  --line: #3e6279;
-  --accent: #9dd8f2;
-  --secondary: #b9e3f5;
-  --trim: #5f99b6;
-  --warm: #f4ad73;
-  --warm-hover: #ffc493;
-  --warm-soft: #352e2a;
-  --warm-line: #805b40;
-  --on-warm: #291b12;
-  --silver-soft: #2b3948;
-  --silver-line: #667587;
+  --bg: #1b1823;
+  --surface: #282431;
+  --soft: #383142;
+  --text: #eceaf1;
+  --muted: #bab3c6;
+  --line: #51495f;
+  --accent: #d1baef;
+  --secondary: #c0b2db;
+  --trim: #a9a5b5;
+  --warm: #c5bfd2;
+  --warm-hover: #d8d2e5;
+  --warm-soft: #3b334a;
+  --warm-line: #92849f;
+  --warm-text: #ded0f1;
+  --on-warm: #241d30;
+  --silver-soft: #34313e;
+  --silver-line: #777181;
   --silver-glint: #ffffff1f;
   --silver-shadow: 0 3px 12px #00000024;
-  --danger: #e3a18d;
-  --success: #c0c99a;
+  --danger: #f1aaa6;
+  --success: #b6d2be;
   --shadow: 0 8px 28px #0002;
   color-scheme: dark;
 }
@@ -95,7 +97,7 @@
 .app-theme .dashboard .taskOwned { color: var(--success); }
 .app-theme .dashboard a { color: var(--accent); }
 .app-theme .dashboard .app-modal { background: var(--surface); color: var(--text); border-color: var(--trim); font-family: Georgia, 'Times New Roman', serif; box-shadow: 0 24px 100px #12374a55; }
-.app-theme .dashboard .app-modal::backdrop { background: #102b3db3; backdrop-filter: blur(5px); }
+.app-theme .dashboard .app-modal::backdrop { background: color-mix(in srgb, var(--bg) 70%, #000 30%); backdrop-filter: blur(5px); }
 .app-theme .dashboard .modal-heading, .app-theme .dashboard .action-item, .app-theme .dashboard .taskBack .record-form, .app-theme .dashboard .focus-list button, .app-theme .profileSubNav, .app-theme .dashboard .empty, .app-theme .dashboard .table-scroll, .app-theme .dashboard th, .app-theme .dashboard td { border-color: var(--line); }
 .app-theme .dashboard th { background: var(--soft); color: var(--text); }
 .app-theme .dashboard .note { border-color: var(--trim); }
@@ -121,7 +123,7 @@
   .app-theme .taskSlice { font-size: 14px; }
 }
 
-/* Glacier palette for secondary surfaces, graphics, and status indicators. */
+/* Secondary surfaces, graphics, and status indicators. */
 .app-theme .dashboard h1, .app-theme .dashboard .panel h2, .app-theme .proName { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; }
 .app-theme .navContainer { background: var(--surface); }
 .app-theme .navContainer .currentDisplay { color: var(--accent); font-size: clamp(26px, 2.4vw, 36px); line-height: 1.25; font-family: "Snell Roundhand", "Apple Chancery", "URW Chancery L", cursive; }
@@ -134,25 +136,25 @@
 .app-theme .dashboard .taskCompleted .taskFlipButton, .app-theme .dashboard .taskCompleted .taskImageButton { background: transparent; color: var(--muted); }
 .app-theme .dashboard .reviewNotification { background: var(--accent); color: var(--surface); border: 1px solid var(--trim); }
 .app-theme .dashboard .phase-1 { background: #236cb2; color: white; }
-.app-theme .dashboard .phase-2 { background: #70b751; color: black; }
-.app-theme .dashboard .phase-3 { background: #00a5bf; color: black; }
-.app-theme .dashboard .milestone { background: #ff8b48; color: white; }
+.app-theme .dashboard .phase-2 { background: var(--silver-soft); color: var(--text); }
+.app-theme .dashboard .phase-3 { background: var(--accent); color: var(--surface); }
+.app-theme .dashboard .milestone { background: var(--warm); color: var(--on-warm); }
 .app-theme input[type='checkbox'], .app-theme input[type='radio'] { accent-color: var(--accent); }
 .app-theme .dashboard progress::-webkit-progress-bar { background: var(--soft); border-radius: 8px; }
 .app-theme .dashboard progress::-webkit-progress-value { background: var(--accent); border-radius: 8px; }
 .app-theme .dashboard progress::-moz-progress-bar { background: var(--accent); }
-.app-theme .dateFilter:focus-within, .app-theme :focus-visible, .app-theme .dashboard :focus-visible { outline: 2px solid var(--warm); outline-offset: 3px; }
+.app-theme .dateFilter:focus-within, .app-theme :focus-visible, .app-theme .dashboard :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .app-theme .form-message { color: var(--text); }
 .app-theme .entry-page .text-button:hover { color: var(--accent); }
 .app-theme .theme-toggle > span { color: var(--warm); }
-.app-theme .crystal-art { filter: hue-rotate(-20deg) saturate(.6); }
+.app-theme .crystal-art { filter: saturate(.7); }
 .app-theme .crystal-button, .app-theme .crystal-button:hover { filter: drop-shadow(0 15px 35px #254e6855); }
 .app-theme .crystal-cracks { filter: drop-shadow(0 0 .6px #9dd8f2); }
 .app-theme .crystal-glint { color: #f4fcff; text-shadow: 0 0 18px #9dd8f2; }
 .app-theme .impact-ring { border-color: var(--trim); }
 .app-theme .hit-progress .is-hit { box-shadow: 0 0 10px #8dbdd360; }
 .app-theme .login-logo { filter: saturate(.6) drop-shadow(0 0 24px #8dbdd330); }
-.app-theme ::selection { background: var(--trim); color: var(--bg); }
+.app-theme ::selection { background: var(--warm); color: var(--on-warm); }
 .app-theme { scrollbar-color: var(--trim) var(--bg); }
 
 /* Overview: separate the summary, actions, and supporting tasks. */

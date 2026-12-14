@@ -1,14 +1,4 @@
-/* Jade-only surfaces and typography; Amethyst retains its existing theme. */
-.app-theme:has(.dashboard[data-ecosystem='jade']) {
-  --bg: #f2f7f4; --surface: #ffffff; --soft: #e5f0e9; --text: #182d25;
-  --muted: #526b60; --line: #d3e3da; --accent: #176b4b; --secondary: #246c52;
-  --trim: #a6c9b6; --shadow: 0 8px 30px #153e2707;
-}
-.app-theme:has(.dashboard[data-ecosystem='jade'])[data-theme='dark'] {
-  --bg: #101b17; --surface: #192922; --soft: #23372d; --text: #edf6f0;
-  --muted: #afc6b8; --line: #354e40; --accent: #91d9af; --secondary: #ade5c3;
-  --trim: #587e67; --shadow: 0 8px 30px #00000015;
-}
+/* Jade layout and typography share the application light and dark palettes. */
 .app-theme:has(.dashboard[data-ecosystem='jade']) .dashboard, .app-theme:has(.dashboard[data-ecosystem='jade']) .dashboard .app-modal, .app-theme:has(.dashboard[data-ecosystem='jade']) .theme-toggle,
 .app-theme:has(.dashboard[data-ecosystem='jade']) .dashboard h1, .app-theme:has(.dashboard[data-ecosystem='jade']) .dashboard h2, .app-theme:has(.dashboard[data-ecosystem='jade']) .dashboard h3,
 .app-theme:has(.dashboard[data-ecosystem='jade']) .proName, .app-theme:has(.dashboard[data-ecosystem='jade']) .navContainer .currentDisplay, .app-theme:has(.dashboard[data-ecosystem='jade']) .taskMajor {

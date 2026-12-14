@@ -18,16 +18,6 @@
 
 /* Explicitly scoped workspace shell; the crystal landing keeps its own styling. */
 .app-theme .workspace-shell { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding-bottom: 0; }
-.app-theme .workspace-shell[data-ecosystem='amethyst'] {
-  --bg: #f5f5f7; --surface: #fff; --soft: #ededf0; --text: #1d1d1f;
-  --muted: #626269; --line: #e1e1e6; --accent: #284b66; --trim: #b9c3ce;
-  --shadow: 0 4px 20px #1d1d1f04;
-}
-.app-theme[data-theme='dark'] .workspace-shell[data-ecosystem='amethyst'] {
-  --bg: #161618; --surface: #202023; --soft: #2d2d31; --text: #f5f5f7;
-  --muted: #adaeb6; --line: #38383e; --accent: #b5d8f1; --trim: #636b77;
-  --shadow: 0 4px 20px #0000000a;
-}
 .workspace-icon { display: block; width: 24px; height: 24px; flex: 0 0 auto; }
 .workspace-shell .workspace-topbar { display: flex; align-items: center; gap: 32px; min-height: 88px; padding: 20px 40px; border-bottom: 1px solid var(--line); background: var(--surface); }
 .app-theme .workspace-shell .workspace-logo { display: flex; gap: 12px; align-items: center; padding: 0; background: transparent; border: 0; font-size: 18px; font-weight: 600; letter-spacing: -.035em; }
@@ -49,7 +39,7 @@
 .workspace-nav-link > .workspace-icon { width: 28px; height: 28px; }
 .workspace-nav-label { font-size: 10px; font-weight: 500; line-height: 1.3; letter-spacing: .01em; }
 .app-theme .workspace-shell .workspace-nav-link:hover { background: var(--bg); border-color: transparent; color: var(--text); }
-.app-theme .workspace-shell .workspace-nav-link[aria-current='page'] { background: var(--soft); border-color: transparent; color: var(--text); }
+.app-theme .workspace-shell .workspace-nav-link[aria-current='page'] { background: var(--soft); border-color: var(--trim); color: var(--text); }
 .workspace-nav-link[aria-current='page'] > .workspace-icon { stroke-width: 1.8; }
 .app-theme .workspace-shell .gbMid { border: 0; padding: 40px clamp(28px, 4vw, 80px) 80px; min-height: calc(100vh - 88px); }
 .workspace-shell .gbMid > :not(.jade-workspace) { max-width: 1160px; margin-left: auto; margin-right: auto; }
@@ -109,3 +99,9 @@
 @media (prefers-reduced-motion: reduce) {
   .app-theme .workspace-shell .workspace-nav-link { transition: none; }
 }
+
+/* Fine trim and silver surfaces carry the palette without changing the layout. */
+.workspace-shell .workspace-topbar { box-shadow: 0 1px 0 var(--trim); }
+.app-theme .workspace-shell .workspace-shortcuts button { background: linear-gradient(145deg, var(--surface), var(--silver-soft)); }
+.app-theme .workspace-shell .stats section { border-top: 2px solid var(--trim); }
+.app-theme .workspace-shell .workspace-account[aria-current='page'] { color: var(--accent); }
