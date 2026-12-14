@@ -30,7 +30,7 @@ Never put database credentials or API keys in frontend environment variables. Re
 
 ## Frontend structure
 
-The crystal landing opens authentication, which renders the original `components/Dashboard.jsx`. The original `Nav`, `LeftBar`, `SideTab`, `TaskHolder`, `Tasks`, and `Profile` components own the interface. Navigation icons are bundled from `frontend/amethyst2/src/assets/icons` so deployments do not depend on external image hosts. API-backed forms, dialogs, and review components are embedded in those containers. The layout keeps the black background, blue main-content border, top icon navigation, left navigation, and wide task cards.
+The crystal landing opens authentication and the department workspace. Navigation groups Overview, Tasks, Projects, and Calendar under Workspace; Tracker, Roadmap, and Reviews & approvals under Planning & review; and Import tasks, Jade analysis, and Team under Tools & team. Search and My account stay in the header. Page instructions are available from a collapsed Page guide. Notes import, Concept, and Meetings are no longer exposed as workspace tools; existing backend records and Jade's internal analysis stages remain intact. Task and workbook notes fields remain available. Spreadsheet import accepts Excel and CSV files. The responsive workspace shell uses explicitly scoped styles in `workspace.css`; the crystal landing keeps its own styling.
 
 
 ## Automation boundaries

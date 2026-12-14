@@ -34,13 +34,8 @@ const guides = {
   },
   fileUploader: {
     title: 'Convert source material into task drafts', icon: 'import',
-    description: 'Import tasks helps turn notes and structured files into proposed work. Drafts are reviewed by an authorized manager before becoming active tasks.',
-    steps: ['Choose the appropriate notes or file import form.', 'Supply the source and project or department details requested.', 'Review the resulting drafts and warnings; an authorized manager can correct, assign, and approve them.'],
-  },
-  meetings: {
-    title: 'Keep discussions connected to action', icon: 'meetings',
-    description: 'Meetings hold discussion details, notes, and transcripts. Suggested tasks from transcripts go through review before entering the shared task list.',
-    steps: ['Filter the meeting list or create a meeting record.', 'Open a meeting to read its notes and transcript summary.', 'If you can edit it, upload a transcript; review suggested tasks in your account’s Admin Dashboard.'],
+    description: 'Import Excel or CSV files to create tasks. Complete rows become tasks automatically; incomplete drafts go to an authorized manager for review.',
+    steps: ['Choose an Excel or CSV spreadsheet.', 'Supply the source and project or department details requested.', 'Review the resulting drafts and warnings; an authorized manager can correct, assign, and approve them.'],
   },
   members: {
     title: 'Find the right people and responsibilities', icon: 'team',
@@ -51,11 +46,6 @@ const guides = {
     title: 'See how work fits into the bigger plan', icon: 'roadmap',
     description: 'Roadmap maps workstreams and milestones across project phases and months, connecting ownership with start dates and deadlines.',
     steps: ['Filter by department to focus the roadmap.', 'Scroll the timeline horizontally to compare scheduled months.', 'Authorized administrators can create workstreams or import a roadmap using the available controls.'],
-  },
-  concept: {
-    title: 'Capture ideas before they become plans', icon: 'ideas',
-    description: 'Ideas gives early concepts a shared place for context, ownership, and discussion so your team can develop them together.',
-    steps: ['Search or filter by department to find existing ideas.', 'Use Create topic to capture a new concept and its context.', 'Open a topic to read details and add comments.'],
   },
   jade: {
     title: 'Explore source-backed analysis', icon: 'analysis',
@@ -105,18 +95,18 @@ export default function FeatureGuide({ feature }) {
   const guide = guides[feature];
   const titleId = useId();
   if (!guide) return null;
-  return <section className="feature-guide" aria-labelledby={titleId}>
+  return <details className="workspace-guide"><summary>Page guide</summary><section className="feature-guide" aria-labelledby={titleId}>
     <FeatureImage icon={guide.icon} title={guide.title} />
     <div className="feature-guide-copy">
       <span className="feature-guide-label">GETTING STARTED</span>
       <h2 id={titleId}>{guide.title}</h2>
       <p>{guide.description}</p>
-      <details className="feature-guide-steps" open>
+      <details className="feature-guide-steps">
         <summary>How to use this feature</summary>
         <ol>{guide.steps.map(step => <li key={step}>{step}</li>)}</ol>
       </details>
     </div>
-  </section>;
+  </section></details>;
 }
 
 const sectionHelp = {

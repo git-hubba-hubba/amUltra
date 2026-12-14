@@ -44,29 +44,6 @@ export function GeneratedTask({ item, user, members, refresh }) {
     {error && <p className="error" role="alert">{error}</p>}
   </article>;
 }
-function NotesUpload({ user, members, projects, onCreated }) {
- const [busy, setBusy] = useState(false), [error, setError] = useState('');
- const [project, setProject] = useState('');
- async function submit(event) {
-  event.preventDefault(); const form = event.currentTarget;
-  setBusy(true); setError('');
-  try {
-   const body = new FormData(form);
-   if (!body.get('file')?.size) body.delete('file');
-   const result = await api('/notes/import', { method: 'POST', body });
-   form.reset(); setProject(''); onCreated(result);
-  } catch (failure) { setError(failure.message); } finally { setBusy(false); }
- }
- return <section className="panel"><h2>Notes → task drafts</h2><p>Upload TXT or Markdown notes, or paste them below. Each nonempty line or bullet becomes a separate draft; Markdown headings are skipped. Up to 100 drafts. A manager reviews task details before approval.</p>
-  <form className="record-form" onSubmit={submit}>
-   <label>Project<select name="project" value={project} onChange={event => setProject(event.target.value)}><option value="">No linked project</option>{projects.map(item => <option key={item._id} value={item._id}>{item.title}</option>)}</select></label>
-   <label>Department<input name="department" key={project} defaultValue={projects.find(item => item._id === project)?.department || (user.department === '*' ? 'General' : user.department)} required readOnly={!!project} /></label>
-   <label>Notes file<input name="file" type="file" accept=".txt,.md,text/plain,text/markdown" /></label>
-   <label>Or paste notes<textarea name="notes" maxLength={100000} placeholder={'Follow up with the customer\nPrepare the sales report'} /></label>
-   <AssigneeSelect members={members} />
-   <button disabled={busy}>{busy ? 'Generating drafts…' : 'Generate task drafts'}</button><Feedback error={error} />
-  </form></section>;
-}
 export default function FileUploader({ user, members, projects, q = '', onIntakeChanged }) {
   const [batch, setBatch] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const [project, setProject] = useState('');
@@ -82,8 +59,7 @@ export default function FileUploader({ user, members, projects, q = '', onIntake
     } catch (error) { setError(error.message); } finally { setBusy(false); }
   }
   return <>
-    <NotesUpload user={user} members={members} projects={projects} onCreated={result => { setBatch(result); onIntakeChanged?.(); }} />
-    <section className="panel"><h2>Upload → generated tasks</h2><p>Choose an Excel or CSV file. We recognize its columns and create complete tasks automatically. Missing or unclear information goes to the responsible admin.</p>
+    <section className="panel"><h1>Import tasks</h1><p>Choose an Excel or CSV file. We recognize its columns and create complete tasks automatically. Missing or unclear information goes to the responsible admin.</p>
       <form className="record-form" onSubmit={upload}>
         <label>Project<select name="project" value={project} onChange={event => setProject(event.target.value)}><option value="">No linked project</option>{projects.map(item => <option key={item._id} value={item._id}>{item.title}</option>)}</select></label>
         <label>Department<input name="department" key={project} defaultValue={projects.find(item => item._id === project)?.department || (user.department === '*' ? 'General' : user.department)} required readOnly={!!project}/></label>

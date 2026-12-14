@@ -2,8 +2,6 @@ import { useEffect, useState } from 'react';
 import Nav from './Nav';
 import MembersDashboard from './MembersDashboard';
 import LeftBar from './LeftBar';
-import ConceptHub from '../pages/ConceptHub';
-import Meetings from '../pages/Meetings';
 import Projects from '../pages/Projects';
 import Roadmap from '../pages/Roadmap';
 import Overview from '../pages/Overview';
@@ -59,13 +57,13 @@ export default function Dashboard({ user: initialUser, logout }) {
     logout,
   };
   const pages = {
-    overview: Overview, meetings: Meetings, projects: Projects, concept: ConceptHub,
+    overview: Overview, projects: Projects,
     tracker: Tracker, roadmap: Roadmap, tasks: TaskHolder, calendar: Calendar, profile: Profile,
     fileUploader: FileUploader, cinemas: Cinemas, members: MembersDashboard, jade: Jade,
   };
   const Page = pages[currentDisplay] || TaskHolder;
   return (
-    <div className="dashboard" data-ecosystem={currentDisplay === 'jade' ? 'jade' : 'amethyst'}>
+    <div className="dashboard workspace-shell" data-ecosystem={currentDisplay === 'jade' ? 'jade' : 'amethyst'}>
       <a className="skip-to-content" href="#workspace-content">Skip to content</a>
       <Nav currentDisplay={currentDisplay} setCurrentDisplay={navigate} search={search} setSearch={setSearch} reviewCount={alerts.data?.count || 0} notificationCount={notifications.data?.unread || 0} />
       <div className="ghadbhadi">
