@@ -7,6 +7,11 @@ const guides = {
     description: 'Home brings together unfinished work, upcoming deadlines, and project progress so you can decide where to focus.',
     steps: ['Narrow the overview by department, team, or project.', 'Switch between weekly and monthly summaries.', 'Open a suggested task to review its details and next steps.'],
   },
+  meetings: {
+    title: 'Keep a record of every meeting', icon: 'meetings',
+    description: 'Save notes and summaries with each meeting, organized by meeting date.',
+    steps: ['Create a meeting with a title and date.', 'Type notes and a summary, or upload TXT, Markdown, VTT, or SRT files.', 'Save the meeting, then open it any time to review or update its notes.'],
+  },
   tracker: {
     title: 'Organize your governance workbook', icon: 'tracker',
     description: 'Tracker lets you review and edit an AVP Governance worksheet, then save its rows as primary tasks using Add All.',
@@ -15,7 +20,7 @@ const guides = {
   tasks: {
     title: 'Turn priorities into completed work', icon: 'tasks',
     description: 'Tasks is your shared work list. Review deadlines, take ownership of unassigned work, and break each task into manageable action items.',
-    steps: ['Filter by department, deadline, priority, or completion.', 'Use View task for details or Action items to see the checklist. Editing depends on your access.', 'Create a task with New task, or download the full list with Export all tasks to Excel.'],
+    steps: ['Filter by assigned person, department, deadline, priority, or completion.', 'Open Action items to contribute a next step. Open Milestones to add outcomes and update their progress bars.', 'Create a task with New task, or download the full list with Export all tasks to Excel.'],
   },
   projects: {
     title: 'Give related work a shared direction', icon: 'projects',
@@ -30,7 +35,7 @@ const guides = {
   profile: {
     title: 'Your work, access, and activity', icon: 'profile',
     description: 'My account brings together your assigned work, shared task notifications, review activity, and requests for project administration access.',
-    steps: ['Open Tasks to see your priority queue and shared notifications.', 'Use Requests to review or request project admin access.', 'Check Metrics for your task counts by priority; authorized reviewers also see Admin Dashboard.'],
+    steps: ['Open My Tasks to see your priority queue and shared notifications.', 'Use Requests to review or request project admin access.', 'Check Metrics for your task counts by priority; authorized reviewers also see Admin Dashboard.'],
   },
   fileUploader: {
     title: 'Convert source material into task drafts', icon: 'import',
@@ -53,9 +58,9 @@ const guides = {
     steps: ['Enter the Jade access password to open the analysis workspace.', 'Select an analysis, or use New analysis if you are an administrator.', 'Inspect sources and outputs, respond to review requests, and download the executive PDF when complete.'],
   },
   cinemas: {
-    title: 'Move work through review with clarity', icon: 'reviews',
-    description: 'Reviews & approvals combines Cinema approval requests with AVP task tracking, keeping decisions, supporting files, and progress together.',
-    steps: ['Use Cinema requests for a formal review or AVP dashboard for task tracking.', 'Create a request with a rubric and reviewers, or track an eligible task.', 'Open an entry to review its history, supporting files, or tracking details.'],
+    title: 'Guide each project through CINEMA', icon: 'reviews',
+    description: 'The Cinema portal brings together idea forms, benefit calculations, approvals, documents, and the ten-phase project timeline.',
+    steps: ['Open Guide & video for the supplied walkthrough and job aid.', 'Create a project idea, complete its benefit calculations and documents, then submit it for review.', 'Track each phase, target date, review decision, and benefit estimate in the project workspace.'],
   },
 };
 
@@ -111,10 +116,10 @@ export default function FeatureGuide({ feature }) {
 
 const sectionHelp = {
   'Admin Dashboard': 'Review imported task drafts, resolve missing details, and approve or dismiss proposals within your administration scope.',
-  Tasks: 'Your queue contains owned and assigned tasks. Open a shared notification to see the task, or use a task’s action checklist to track your next steps.',
+  'My Tasks': 'Your queue contains owned and assigned tasks. Open a shared notification to see the task, or use its action checklist and milestones to track your next steps.',
   Requests: 'Request project admin access here. Approval allows you to manage that project and its linked work; administrators can also review incoming requests.',
   Metrics: 'Compare active owned task counts by priority. The search field also narrows the queue used for these counts.',
-  cinemas: 'Create a Cinema request with a review rubric and reviewer chain. Open an existing request to attach a scope of work, submit it, or review decisions as your access allows.',
+  cinemas: 'Create a project idea, complete its required forms and benefits, attach documents, and submit for review. Use the timeline to track delivery, or open Guide & video for the walkthrough.',
   avp: 'AVP tracks task workflow status, use-case needs, and dated notes. Choose Track task to add an eligible task, then View tracking to inspect or update it.',
   Ecosystem: 'Select an analysis from the list, then choose a specialist in the diagram to inspect its output and current stage.',
   Approvals: 'Select an analysis that needs review. Read its questions and supporting context, then use the available response or approval controls for your role.',
@@ -124,6 +129,6 @@ const sectionHelp = {
 
 export function SectionHelp({ section }) {
   if (!sectionHelp[section]) return null;
-  const icon = ({ Tasks: 'tasks', Requests: 'profile', Metrics: 'overview', Ecosystem: 'analysis', Approvals: 'reviews', cinemas: 'reviews', avp: 'tracker' })[section] || 'analysis';
+  const icon = ({ 'My Tasks': 'tasks', Requests: 'profile', Metrics: 'overview', Ecosystem: 'analysis', Approvals: 'reviews', cinemas: 'reviews', avp: 'tracker' })[section] || 'analysis';
   return <aside className="feature-section-help" aria-label="Section guide"><FeatureImage icon={icon} title={section} /><p>{sectionHelp[section]}</p></aside>;
 }

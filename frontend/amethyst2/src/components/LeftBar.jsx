@@ -1,7 +1,7 @@
 import WorkspaceIcon from './WorkspaceIcon';
 
 const groups = [
-  { title: 'Workspace', links: [['overview', 'Overview'], ['tasks', 'Tasks'], ['projects', 'Projects'], ['calendar', 'Calendar']] },
+  { title: 'Workspace', links: [['overview', 'Overview'], ['tasks', 'Tasks'], ['projects', 'Projects'], ['calendar', 'Calendar'], ['meetings', 'Meetings']] },
   { title: 'Planning & review', links: [['tracker', 'Tracker'], ['roadmap', 'Roadmap'], ['cinemas', 'Reviews']] },
   { title: 'Tools & team', links: [['fileUploader', 'Import'], ['jade', 'Jade'], ['members', 'Team']] },
 ];

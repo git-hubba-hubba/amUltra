@@ -10,6 +10,10 @@ export function keywordFilter(value) {
 
 export function listFilter(req, kind) {
   const filter = { organization: req.user.organization, archived: false, ...keywordFilter(req.query.q) };
+  if (kind === 'meetings' && filter.$or) {
+    const match = filter.$or[0].title;
+    filter.$or.push({ notes: match }, { summary: match });
+  }
   for (const key of ['department', 'priority', 'difficulty', 'project', 'team', 'status']) {
     if (!req.query[key]) continue;
     requireValue(typeof req.query[key] === 'string', 'Invalid filter');
@@ -25,10 +29,15 @@ export function listFilter(req, kind) {
     filter[key] = value;
   }
   if (kind === 'tasks') {
+    if (req.query.person) {
+      requireValue(typeof req.query.person === 'string' && mongoose.isValidObjectId(req.query.person), 'Invalid person');
+      const person = new mongoose.Types.ObjectId(req.query.person);
+      filter.$and = [{ $or: [{ assignees: person }, { owner: person }] }];
+    }
     const completion = req.query.completion || 'non-completed';
     requireValue(['all', 'completed', 'non-completed'].includes(completion), 'Invalid completion filter');
     const completionStatus = completion === 'completed' ? { status: 'done' } : { status: { $ne: 'done' } };
-    if (completion !== 'all') filter.$and = [completionStatus];
+    if (completion !== 'all') filter.$and = [...(filter.$and || []), completionStatus];
   }
   const dates = {};
   for (const key of ['from', 'to']) {

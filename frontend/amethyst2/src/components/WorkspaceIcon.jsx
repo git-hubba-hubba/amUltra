@@ -1,4 +1,5 @@
 const paths = {
+  meetings: ['M4 3h16v18H4z', 'M8 7h8M8 11h8M8 15h5'],
   overview: ['M3 3h7v7H3z', 'M14 3h7v7h-7z', 'M3 14h7v7H3z', 'M14 14h7v7h-7z'],
   tasks: ['M9 5h11M9 12h11M9 19h11', 'm3 5 1 1 2-2m-3 8 1 1 2-2m-3 8 1 1 2-2'],
   projects: ['M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z', 'M3 10h18'],

@@ -7,6 +7,7 @@ import { createTripleClickCounter } from '../lib/tripleClick';
 import TaskShare from './TaskShare';
 import TaskCrystal from './TaskCrystal';
 import TaskActionItem from './TaskActionItem';
+import TaskMilestones, { MilestoneProgress } from './TaskMilestones';
 import { countdown } from '../lib/countdown';
 
 function Timer({ task }) {
@@ -83,7 +84,9 @@ export default function Tasks({ record: initialRecord, user, open, refresh }) {
             <p className="taskTitle">{record.title}</p>
             <hr />
             <p className="taskDesc">{record.description || 'Open this task to add details.'}</p>
+            <MilestoneProgress task={record} />
             <button className="taskFlipButton" onClick={() => setFlipped(true)}>Action items ({record.actionItems?.length || 0}) ↻</button>
+            <button className="taskFlipButton" onClick={() => setDialog('milestones')}>Milestones ({record.milestones?.length || 0})</button>
           </div>
           <div className="taskManager">
             <Timer task={record} />
@@ -105,15 +108,15 @@ export default function Tasks({ record: initialRecord, user, open, refresh }) {
           <div className="section-heading"><div><h2>Action items</h2><p className="action-task-title">{record.title}</p></div><button onClick={() => setFlipped(false)}>Back ↻</button></div>
           <div className="action-progress" role="status">{(record.actionItems || []).filter(action => action.done).length} of {record.actionItems?.length || 0} complete</div>
           <div className="action-list">{record.actionItems?.length ? record.actionItems.map(action => <TaskActionItem key={action._id} action={action} task={record} enabled={canEdit} refresh={setUpdatedRecord} />) : <p className="action-empty">No action items yet. Break this task into small, clear steps.</p>}</div>
-          {canEdit ? <ActionForm path={`/tasks/${record._id}/actions`} onSaved={setUpdatedRecord} submitLabel="Add action item"><label>Next action<input name="title" placeholder="Describe the next step…" required maxLength={500} /></label></ActionForm> : <p className="action-empty">The task owner, creator, or project administrator can add and update action items.{!record.owner && !['done', 'cancelled'].includes(record.status) && <> <button disabled={busy} onClick={async () => { setBusy(true); setError(''); try { setUpdatedRecord(await api(`/tasks/${record._id}/claim`, { method: 'POST' })); } catch (error) { setError(error.message); } finally { setBusy(false); } }}>Take ownership to add items</button></>}</p>}
+          <ActionForm path={`/tasks/${record._id}/actions`} onSaved={setUpdatedRecord} submitLabel="Add action item"><label>Next action<input name="title" placeholder="Describe the next step…" required maxLength={500} /></label></ActionForm>
           {record.frozen && <TaskCrystal/>}
         </div>
       </div>
     </article>
     {error && <p className="error" role="alert">{error}</p>}
     {message && <p role="status">{message}</p>}
-    {dialog && <Modal title={`${dialog === 'share' ? 'Share task' : 'Comment on task'} · ${record.title}`} onClose={() => setDialog('')}>
-      {dialog === 'share' ? <TaskShare record={record} user={user} onSaved={() => { setDialog(''); setMessage('Task notification sent.'); }} /> : <ActionForm path={`/tasks/${record._id}/comments`} submitLabel="Post comment" onSaved={() => { setDialog(''); refresh(); }}><label>Your comment<textarea name="body" required maxLength={10000} /></label></ActionForm>}
+    {dialog && <Modal title={`${dialog === 'milestones' ? 'Milestones' : dialog === 'share' ? 'Share task' : 'Comment on task'} · ${record.title}`} onClose={() => setDialog('')}>
+      {dialog === 'milestones' ? <TaskMilestones task={record} onSaved={updated => { setUpdatedRecord(updated); refresh(); }} /> : dialog === 'share' ? <TaskShare record={record} user={user} onSaved={() => { setDialog(''); setMessage('Task notification sent.'); }} /> : <ActionForm path={`/tasks/${record._id}/comments`} submitLabel="Post comment" onSaved={() => { setDialog(''); refresh(); }}><label>Your comment<textarea name="body" required maxLength={10000} /></label></ActionForm>}
     </Modal>}
     </>
   );

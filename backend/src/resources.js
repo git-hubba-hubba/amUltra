@@ -22,7 +22,7 @@ const fields = {
  projects: ['title','description','department','team','priority','status','startDate','dueDate','featured'],
  events: ['title','description','department','startDate','endDate','timezone','location','allDay','project'],
  topics: ['title','description','department','category','project'],
- meetings: ['title','description','department','heldAt','notes','project'],
+ meetings: ['title','description','department','heldAt','notes','summary','project'],
  roadmap: ['title','description','department','project','phase','kind','startDate','dueDate','status'],
 };
 const adminOnly = new Set(['projects','roadmap']);
@@ -47,7 +47,13 @@ resources.post('/tasks/:id/share', async (req, res) => {
  const notification = await Notification.create({organization:req.user.organization, recipient:recipient._id, sender:req.user._id, task:task._id, title:task.title});
  res.status(201).json(notification);
 });
-resources.get('/queue',async(req,res)=>res.json(rankTasks(await Task.find({...scope(req),$or:[{assignees:req.user._id},{owner:req.user._id}]}).lean())));
+resources.get('/queue', async (req, res) => {
+ requireValue(!req.query.completion || ['active', 'all'].includes(req.query.completion), 'Invalid completion filter');
+ const tasks = await Task.find({...scope(req), $or:[{assignees:req.user._id},{owner:req.user._id}]}).lean();
+ const active = rankTasks(tasks);
+ const closed = req.query.completion === 'all' ? tasks.filter(task => ['done', 'cancelled'].includes(task.status)).sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)) : [];
+ res.json([...active, ...closed]);
+});
 resources.get('/overview', getOverview);
 resources.get('/audit/:kind/:id',async(req,res)=> { requireValue(models[req.params.kind],'Unknown resource'); await getItem(req,models[req.params.kind],req.params.id); res.json(await Audit.find({organization:req.user.organization,resource:req.params.kind,resourceId:req.params.id}).sort({createdAt:-1}).limit(100)); });
 resources.post('/tasks/:id/claim',async(req,res)=> { const task=await getItem(req,Task,req.params.id); requireValue(!['done','cancelled'].includes(task.status),'Task is closed',409); const claimed=await Task.findOneAndUpdate({...scope(req),_id:task._id,owner:null,assignees:{$in:[null,[]]},status:{$nin:['done','cancelled']}},{$set:{owner:req.user._id,assignees:[req.user._id]},$inc:{__v:1},$push:{assignmentHistory:{actor:req.user._id,next:req.user._id,at:new Date()}}},{new:true}); requireValue(claimed,'This task is already owned',409); await audit(req,'tasks',task._id,'claim'); res.json(claimed); });
@@ -59,8 +65,27 @@ resources.post('/tasks/:id/assign',async(req,res)=> {
  task.assignees=assignees; task.owner=assignees[0]; await task.save();
  await audit(req,'tasks',task._id,'assign',{assignees}); res.json(task);
 });
-resources.post('/tasks/:id/actions',async(req,res)=> { const task=await getItem(req,Task,req.params.id); requireValue(canEdit(req.user,task),'Only owner, creator or admin can update action items',403); requireValue(typeof req.body.title==='string' && req.body.title.trim(),'Action title required'); task.actionItems.push({title:req.body.title.trim(),creator:req.user._id}); await task.save(); res.status(201).json(task); });
+resources.post('/tasks/:id/actions',async(req,res)=> { const task=await getItem(req,Task,req.params.id); requireValue(typeof req.body.title==='string' && req.body.title.trim() && req.body.title.trim().length <= 500,'Action title required (maximum 500 characters)'); task.actionItems.push({title:req.body.title.trim(),creator:req.user._id}); await task.save(); res.status(201).json(task); });
 resources.patch('/tasks/:id/actions/:action',async(req,res)=> { const task=await getItem(req,Task,req.params.id); requireValue(canEdit(req.user,task),'Not permitted',403); const item=task.actionItems.id(req.params.action); requireValue(item,'Action item not found',404); requireValue(typeof req.body.done==='boolean','Done must be a boolean'); item.done=req.body.done; await task.save(); res.json(task); });
+resources.post('/tasks/:id/milestones', async (req, res) => {
+ const task = await getItem(req, Task, req.params.id);
+ requireValue(typeof req.body.title === 'string' && req.body.title.trim() && req.body.title.trim().length <= 500, 'Milestone title required (maximum 500 characters)');
+ task.milestones.push({ title: req.body.title.trim(), creator: req.user._id });
+ await task.save();
+ await audit(req, 'tasks', task._id, 'add_milestone', { milestone: task.milestones.at(-1)._id });
+ res.status(201).json(task);
+});
+resources.patch('/tasks/:id/milestones/:milestone', async (req, res) => {
+ const task = await getItem(req, Task, req.params.id);
+ requireValue(Number.isInteger(req.body.progress) && req.body.progress >= 0 && req.body.progress <= 100, 'Progress must be a whole number from 0 to 100');
+ requireValue(Number.isInteger(req.body.__v) && req.body.__v === task.__v, 'Task changed; refresh before saving milestone progress', 409);
+ const milestone = task.milestones.id(req.params.milestone);
+ requireValue(milestone, 'Milestone not found', 404);
+ milestone.progress = req.body.progress;
+ await task.save();
+ await audit(req, 'tasks', task._id, 'milestone_progress', { milestone: milestone._id, progress: milestone.progress });
+ res.json(task);
+});
 resources.post('/:kind/:id/comments',async(req,res)=> { const Model=models[req.params.kind]; requireValue(Model,'Unknown resource',404); const item=await getItem(req,Model,req.params.id); requireValue(typeof req.body.body==='string' && req.body.body.trim(),'Comment required'); if(req.body.parent) requireValue(item.comments.id(req.body.parent),'Parent comment not found'); item.comments.push({author:req.user._id,body:req.body.body.trim(),parent:req.body.parent || undefined}); await item.save(); res.status(201).json(item); });
 resources.get('/:kind',async(req,res,next)=> { const Model=models[req.params.kind]; if(!Model) return next(); res.json(await listRecords(req,Model,req.params.kind)); });
 resources.get('/:kind/:id',async(req,res,next)=> { const Model=models[req.params.kind]; if(!Model) return next(); res.json(await getItem(req,Model,req.params.id)); });

@@ -1,0 +1,54 @@
+.cinema-portal { min-width: 0; }
+.cinema-portal .eyebrow { overflow-wrap: anywhere; }
+.cinema-tabs, .cinema-chapters { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0; }
+.cinema-tabs button[aria-pressed="true"] { background: var(--accent, #6554a4); color: var(--surface, white); }
+.cinema-callout { padding: 14px 18px; border-left: 3px solid var(--accent, #8c75d5); background: var(--surface, #171b22); border-radius: 6px; line-height: 1.6; }
+.cinema-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 12px; margin: 20px 0; }
+.cinema-metrics article { border: 1px solid var(--line, #39424c); padding: 18px; border-radius: 12px; display: grid; gap: 8px; min-width: 0; }
+.cinema-metrics strong { font-size: clamp(20px, 2vw, 28px); overflow-wrap: anywhere; }
+.cinema-project-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 16px; }
+.cinema-project-card { display: flex; flex-direction: column; gap: 12px; margin: 0; min-width: 0; }
+.cinema-project-card h3, .cinema-project-card p { margin: 0; overflow-wrap: anywhere; }
+.cinema-project-card > button { align-self: start; margin-top: auto; }
+.cinema-project-group { margin: 28px 0; }
+.cinema-card-status { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.cinema-health { font-size: 12px; border: 1px solid var(--line, #39424c); padding: 5px 9px; border-radius: 99px; display: inline-block; text-transform: capitalize; }
+.cinema-health.health-green { border-color: #399a6b; }
+.cinema-health.health-amber { border-color: #c58f39; }
+.cinema-health.health-red { border-color: #cf5c63; }
+.cinema-portal progress, .cinema-readiness progress { width: 100%; height: 12px; accent-color: var(--accent, #8c75d5); }
+.cinema-phase-strip { display: grid; grid-template-columns: repeat(10, minmax(135px, 1fr)); overflow-x: auto; padding: 12px 0 20px; list-style: none; margin: 20px 0; gap: 8px; }
+.cinema-phase-strip li { min-width: 0; }
+.cinema-phase-strip button { width: 100%; height: 100%; min-height: 160px; display: flex; flex-direction: column; align-items: start; text-align: left; gap: 10px; font-size: 12px; white-space: normal; }
+.cinema-phase-strip button strong { font-size: 14px; }
+.cinema-phase-strip button progress { margin-top: auto; }
+.cinema-phase-strip button[aria-pressed="true"] { outline: 2px solid var(--accent, #8c75d5); outline-offset: -2px; }
+.cinema-phase-number { display: grid; place-items: center; width: 27px; height: 27px; border: 1px solid var(--line, #39424c); border-radius: 50%; }
+.phase-complete .cinema-phase-number { background: #27744f; color: white; }
+.phase-blocked .cinema-phase-number { background: #9b4148; color: white; }
+.cinema-overview-grid, .cinema-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.cinema-full-width { grid-column: 1 / -1; }
+.cinema-form-fieldset { border: 0; padding: 0; min-width: 0; }
+.cinema-idea-form label, .cinema-form-grid label { display: grid; gap: 8px; min-width: 0; }
+.cinema-idea-form .check { display: flex; align-items: center; }
+.cinema-idea-form .check input { width: auto; }
+.cinema-benefit-editor { padding: 18px; border: 1px solid var(--line, #39424c); border-radius: 10px; min-width: 0; }
+.cinema-benefit-editor > button { justify-self: start; }
+.cinema-readiness { border: 1px solid var(--line, #39424c); border-radius: 12px; padding: 18px; }
+.cinema-readiness ul { list-style: none; padding: 0; display: grid; gap: 10px; }
+.cinema-benefit-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px; margin: 16px 0; }
+.cinema-benefit-totals > div { display: grid; gap: 6px; border: 1px solid var(--line, #39424c); padding: 12px; border-radius: 8px; }
+.cinema-guide video { display: block; width: 100%; max-height: 600px; border-radius: 12px; background: #08090b; }
+.cinema-reference-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; }
+.cinema-reference-grid figure { margin: 0; }
+.cinema-reference-grid img { width: 100%; height: auto; border-radius: 8px; }
+.cinema-reference-grid figcaption { padding: 8px 0; font-size: 13px; }
+.cinema-detail-grid { display: grid; gap: 10px; }
+.cinema-detail-grid dt { font-weight: 600; }
+.cinema-detail-grid dd { margin: 6px 0 16px; overflow-wrap: anywhere; }
+.cinema-documents { padding-left: 20px; }
+.cinema-documents li { margin: 14px 0; overflow-wrap: anywhere; }
+.cinema-documents span, .cinema-history time { display: block; font-size: 12px; margin-top: 6px; }
+.cinema-history { border-left: 2px solid var(--line, #39424c); padding-left: 24px; }
+.cinema-history li { padding: 12px 0; }
+@media (max-width: 650px) { .cinema-overview-grid, .cinema-form-grid { grid-template-columns: minmax(0, 1fr); } .cinema-benefit-editor { padding: 12px; } }

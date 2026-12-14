@@ -148,7 +148,7 @@ test('task edits reject stale versions, invalid difficulty, missing blocked reas
   await clients.Alice.patch(`/api/tasks/${task._id}`).send({ __v: 0, title: 'Lost edit' }).expect(409);
   const action = await clients.Alice.post(`/api/tasks/${task._id}/actions`).send({ title: 'Review rubric' }).expect(201);
   await clients.Alice.patch(`/api/tasks/${task._id}/actions/${action.body.actionItems[0]._id}`).send({ done: true }).expect(200);
-  await clients.Bob.post(`/api/tasks/${task._id}/actions`).send({ title: 'Unauthorized change' }).expect(403);
+  await clients.Bob.post(`/api/tasks/${task._id}/actions`).send({ title: 'Teammate contribution' }).expect(201);
   await clients.Bob.post(`/api/tasks/${task._id}/comments`).send({ body: 'Context from another teammate' }).expect(201);
   await clients.Admin.delete(`/api/tasks/${task._id}`).expect(200);
   await clients.Alice.get(`/api/tasks/${task._id}`).expect(404);
@@ -696,4 +696,51 @@ test('clearing the admin dashboard dismisses pending proposals in scope and pres
  await clients.Admin.post(`/api/proposals/${own._id}/review`).send({decision:'approved'}).expect(409);
  const again = await clients.Admin.post('/api/proposals/clear').expect(200);
  assert.equal(again.body.cleared,0);
+});
+
+test('meeting notes and summaries persist by date with edit and organization protections', async () => {
+  const created = await clients.Alice.post('/api/meetings').send({ title: 'Planning notes', department: 'Engineering', heldAt: '2026-12-14T16:00:00Z', notes: 'Uploaded notes text', summary: 'Agreed on the next milestone.' }).expect(201);
+  const meetingId = created.body._id;
+  const stored = await clients.Alice.get(`/api/meetings/${meetingId}`).expect(200);
+  assert.equal(stored.body.notes, 'Uploaded notes text');
+  assert.equal(stored.body.summary, 'Agreed on the next milestone.');
+  const search = await clients.Alice.get('/api/meetings?q=milestone').expect(200);
+  assert.ok(search.body.items.some(meeting => meeting._id === meetingId));
+  const dated = await clients.Alice.get('/api/meetings?from=2026-12-14T00:00:00Z&to=2026-12-14T23:59:59Z').expect(200);
+  assert.ok(dated.body.items.some(meeting => meeting._id === meetingId));
+  const otherDate = await clients.Alice.get('/api/meetings?from=2026-12-15T00:00:00Z&to=2026-12-15T23:59:59Z').expect(200);
+  assert.ok(!otherDate.body.items.some(meeting => meeting._id === meetingId));
+  await clients.Bob.patch(`/api/meetings/${meetingId}`).send({ __v: stored.body.__v, summary: 'Unauthorized edit' }).expect(403);
+  await clients['Foreign admin'].get(`/api/meetings/${meetingId}`).expect(404);
+  await clients.Alice.patch(`/api/meetings/${meetingId}`).send({ __v: stored.body.__v, notes: 'Updated notes', summary: 'Updated summary' }).expect(200);
+  const updated = await clients.Alice.get(`/api/meetings/${meetingId}`).expect(200);
+  assert.equal(updated.body.notes, 'Updated notes');
+  assert.equal(updated.body.summary, 'Updated summary');
+  await clients.Alice.patch(`/api/meetings/${meetingId}`).send({ __v: stored.body.__v, summary: 'Stale summary' }).expect(409);
+});
+
+test('person task filters include owners and shared assignees and combine with search and completion', async () => {
+  const alice = users.find(user => user.name === 'Alice');
+  const bob = users.find(user => user.name === 'Bob');
+  const shared = await createTask({ title: 'Person filter shared', owner: bob._id, assignees: [bob._id, alice._id] });
+  const owned = await createTask({ title: 'Person filter owned', owner: alice._id });
+  const done = await createTask({ title: 'Person filter completed', owner: alice._id, status: 'done' });
+  const unrelated = await createTask({ title: 'Person filter unrelated', owner: bob._id });
+  const foreign = await createTask({ title: 'Person filter foreign', owner: alice._id, organization: 'other-org' });
+  const path = `/api/tasks?person=${alice._id}&q=Person%20filter`;
+  const active = await clients.Alice.get(path).expect(200);
+  assert.deepEqual(active.body.items.map(task => task._id).sort(), [id(shared), id(owned)].sort());
+  const completed = await clients.Alice.get(`${path}&completion=completed`).expect(200);
+  assert.deepEqual(completed.body.items.map(task => task._id), [id(done)]);
+  const all = await clients.Alice.get(`${path}&completion=all`).expect(200);
+  assert.equal(all.body.total, 3);
+  assert.ok(!all.body.items.some(task => [id(unrelated), id(foreign)].includes(task._id)));
+  await clients.Alice.get('/api/tasks?person=invalid').expect(400);
+  const queue = await clients.Alice.get('/api/queue').expect(200);
+  for (const task of [shared, owned]) assert.ok(queue.body.some(item => item._id === id(task)));
+  assert.ok(!queue.body.some(item => item._id === id(done)));
+  const history = await clients.Alice.get('/api/queue?completion=all').expect(200);
+  for (const task of [shared, owned, done]) assert.ok(history.body.some(item => item._id === id(task)));
+  assert.ok(!history.body.some(item => [id(unrelated), id(foreign)].includes(item._id)));
+  assert.ok(!queue.body.some(item => [id(unrelated), id(foreign)].includes(item._id)));
 });
