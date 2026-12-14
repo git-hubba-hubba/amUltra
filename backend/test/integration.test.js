@@ -664,3 +664,36 @@ test('structured JSON and TSV imports publish complete tasks with the original u
   assert.equal(await Task.countDocuments({sourceProposal:response.body.items[0]._id}), 1);
  }
 });
+
+test('clearing the admin dashboard dismisses pending proposals in scope and preserves approved tasks', async () => {
+ const project = await Project.create({ organization:'amethyst', department:'Sales', creator:users[0]._id, title:'Clear project' });
+ const make = extra => ({organization:'amethyst',department:'Engineering',creator:users[2]._id,source:'clear-test',draft:{title:'Pending import'},...extra});
+ const [own, projectPending, outside, foreign, approved] = await Proposal.create([
+  make({}), make({department:'Sales',project:project._id}), make({department:'Sales'}), make({organization:'other-org'}), make({status:'approved'}),
+ ]);
+ const task = await createTask({title:'Approved task kept',sourceProposal:approved._id});
+ await Proposal.updateOne({_id:approved._id},{$set:{task:task._id}});
+ const beforeTask = (await Task.findById(task._id)).toObject();
+ const beforeApproved = (await Proposal.findById(approved._id)).toObject();
+ await clients.Alice.post('/api/proposals/clear').expect(403);
+ await clients.Admin.post('/api/project-access/grant').send({project:id(project),user:id(users[2])}).expect(201);
+ const scoped = await clients.Alice.post('/api/proposals/clear').expect(200);
+ assert.equal(scoped.body.cleared,1);
+ assert.equal((await Proposal.findById(projectPending._id)).status,'denied');
+ assert.equal((await Proposal.findById(own._id)).status,'pending');
+ await clients['Department admin'].post('/api/proposals/clear').expect(200);
+ assert.equal((await Proposal.findById(own._id)).status,'denied');
+ assert.equal((await Proposal.findById(outside._id)).status,'pending');
+ assert.equal((await Proposal.findById(foreign._id)).status,'pending');
+ await clients.Admin.post('/api/proposals/clear').expect(200);
+ assert.equal((await Proposal.findById(outside._id)).status,'denied');
+ assert.equal((await Proposal.findById(foreign._id)).status,'pending');
+ assert.deepEqual((await Task.findById(task._id)).toObject(),beforeTask);
+ assert.deepEqual((await Proposal.findById(approved._id)).toObject(),beforeApproved);
+ const cleared = await Proposal.findById(own._id);
+ assert.equal(cleared.__v,1);
+ assert.ok(cleared.reviewedAt);
+ await clients.Admin.post(`/api/proposals/${own._id}/review`).send({decision:'approved'}).expect(409);
+ const again = await clients.Admin.post('/api/proposals/clear').expect(200);
+ assert.equal(again.body.cleared,0);
+});

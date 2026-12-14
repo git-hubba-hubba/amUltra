@@ -4,7 +4,7 @@ import ExcelJS from 'exceljs';
 import { readContent, reviewContent } from './import-content.js';
 import { parse } from 'csv-parse/sync';
 import mongoose from 'mongoose';
-import { Batch, Proposal, Task, Meeting, Project, User, Roadmap } from './models.js';
+import { Batch, Proposal, Task, Meeting, Project, User, Roadmap, Audit } from './models.js';
 import { requireValue, isAdmin, canEdit, validateDates } from './policy.js';
 import { scope, getItem, validateAssignees, audit } from './resources.js';
 import { detectColumns, nonemptyRow, normalizeRow } from './import-parser.js';
@@ -188,6 +188,23 @@ intake.get('/proposals', async (req, res) => {
  if (req.query.source === 'notes') filter['original.kind'] = 'notes';
  if (req.query.batch) { requireValue(mongoose.isValidObjectId(req.query.batch), 'Invalid upload ID'); filter.batch = req.query.batch; }
  res.json(await Proposal.find(filter).sort({ createdAt: -1, row: 1 }).limit(req.query.batch ? 5000 : 500));
+});
+// Only pending proposals in the caller's current management scope are dismissed.
+// Published tasks and approved proposals never match this operation.
+intake.post('/proposals/clear', async (req, res) => {
+ const allowed = [];
+ if (req.user.role === 'admin' && req.user.department !== '*') allowed.push({ department: req.user.department });
+ if (req.user.projectAdminIds?.length) allowed.push({ project: { $in: req.user.projectAdminIds } });
+ const workspaceAdmin = req.user.role === 'admin' && req.user.department === '*';
+ requireValue(workspaceAdmin || allowed.length, 'Project or department admin required', 403);
+ const filter = { ...scope(req), status: 'pending', ...(workspaceAdmin ? {} : { $or: allowed }) };
+ let cleared = 0;
+ await mongoose.connection.transaction(async session => {
+  const result = await Proposal.updateMany(filter, { $set: { status: 'denied', reviewer: req.user._id, reviewedAt: new Date(), reason: 'Cleared from Admin Dashboard' }, $inc: { __v: 1 } }, { session });
+  cleared = result.modifiedCount;
+  if (cleared) await Audit.create([{ organization: req.user.organization, actor: req.user._id, resource: 'proposals', action: 'clear-pending', detail: { cleared } }], { session });
+ });
+ res.json({ cleared });
 });
 intake.post('/proposals/:id/assign', async (req, res) => {
  const proposal = await getItem(req, Proposal, req.params.id);
