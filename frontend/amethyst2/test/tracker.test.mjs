@@ -37,3 +37,31 @@ test('explicit project assignments take precedence over task mentions', () => {
   sheet.addRow(['Compare Compass and CCAI', 'Statement of Work']);
   assert.equal(readTracker(sheet).rows[0].project, 'SOW');
 });
+
+test('converts tracker rows to primary tasks while preserving workbook details', async () => {
+  const { trackerTask } = await import('../src/lib/tracker.js');
+  const labels = ['Action', 'Owner', 'Status', 'Priority', 'Due Date', 'Notes'];
+  const columns = labels.map(label => ({ key: label, label }));
+  const row = { project: 'Compass', cells: { Action: 'Review access', Owner: 'Alex', Status: 'In Progress', Priority: 'HIGH', 'Due Date': '2026-12-20', Notes: 'Keep this detail' } };
+  const task = trackerTask(row, columns, { _id: 'me', department: 'Engineering' }, [{ _id: 'project1', title: 'Compass', department: 'Engineering' }]);
+  assert.equal(task.title, 'Review access');
+  assert.equal(task.project, 'project1');
+  assert.equal(task.status, 'in_progress');
+  assert.equal(task.priority, 'High');
+  assert.deepEqual(task.assignees, ['me']);
+  assert.match(task.description, /Owner: Alex/);
+  assert.match(task.description, /Keep this detail/);
+  assert.ok(Number.isFinite(new Date(task.dueDate).getTime()));
+  assert.equal(task.actionItems, undefined);
+});
+
+test('validates missing actions and retains ambiguous dates without inventing deadlines', async () => {
+  const { trackerTask } = await import('../src/lib/tracker.js');
+  const columns = ['Action', 'Due Date'].map(label => ({ key: label, label }));
+  const user = { _id: 'me', department: '*' };
+  assert.throws(() => trackerTask({ project: '', cells: {} }, columns, user), /needs an Action/);
+  const task = trackerTask({ project: '', cells: { Action: 'Review', 'Due Date': 'next month' } }, columns, user);
+  assert.equal(task.department, 'General');
+  assert.equal(task.dueDate, undefined);
+  assert.match(task.description, /next month/);
+});

@@ -9,8 +9,8 @@ const guides = {
   },
   tracker: {
     title: 'Organize your governance workbook', icon: 'tracker',
-    description: 'Tracker lets you review and edit an AVP Governance worksheet locally. Changes last only while you stay on this tab; they do not update workspace tasks.',
-    steps: ['Open an .xlsx file containing an AVP Governance sheet.', 'Choose a project and edit the relevant cells.', 'Use Manage columns to organize extra fields. Leaving this tab clears your edits.'],
+    description: 'Tracker lets you review and edit an AVP Governance worksheet, then save its rows as primary tasks using Add All.',
+    steps: ['Open an .xlsx file containing an AVP Governance sheet.', 'Choose a project and edit the relevant cells.', 'Use Add All to save all rows to Tasks. Leaving this tab clears unsaved edits.'],
   },
   tasks: {
     title: 'Turn priorities into completed work', icon: 'tasks',

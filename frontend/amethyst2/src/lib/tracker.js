@@ -56,3 +56,18 @@ export function readTracker(sheet) {
   });
   return { columns, rows };
 }
+
+export function trackerTask(row, columns, user, workspaceProjects = []) {
+  const value = label => columns.filter(col => col.label === label).map(col => String(row.cells[col.key] || '').trim()).filter(Boolean).join('\n');
+  const title = value('Action') || value(row.project);
+  if (!title) throw Error('Each row needs an Action before it can be added.');
+  if (title.length > 500) throw Error('Task actions must be 500 characters or fewer.');
+  const statuses = { 'to do': 'todo', todo: 'todo', 'not started': 'todo', 'in progress': 'in_progress', in_progress: 'in_progress', blocked: 'blocked', 'in review': 'in_review', in_review: 'in_review', done: 'done', completed: 'done', complete: 'done', cancelled: 'cancelled', canceled: 'cancelled' };
+  const status = statuses[value('Status').toLowerCase()] || 'todo';
+  const priority = ['Critical', 'High', 'Medium', 'Low'].find(p => p.toLowerCase() === value('Priority').toLowerCase()) || 'Medium';
+  const project = workspaceProjects.find(p => p.title.toLowerCase() === row.project.toLowerCase());
+  const description = [row.project && `Project type: ${row.project}`, ...columns.filter(col => row.cells[col.key]).map(col => `${col.label}: ${row.cells[col.key]}`)].filter(Boolean).join('\n\n');
+  if (description.length > 30000) throw Error('Task details must be 30,000 characters or fewer.');
+  const due = value('Due Date');
+  return { title, description, department: project?.department || (user.department === '*' ? 'General' : user.department), ...(project && { project: project._id }), priority, status, difficulty: 3, assignees: [user._id], ...(status === 'blocked' && { blockedReason: value('Notes') || value('Status') }), ...(/^\d{4}-\d{2}-\d{2}$/.test(due) && Number.isFinite(new Date(due).getTime()) && { dueDate: new Date(`${due}T23:59:59`).toISOString() }) };
+}
