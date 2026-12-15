@@ -2,7 +2,7 @@ import BrandTitle from './BrandTitle';
 import WorkspaceIcon from './WorkspaceIcon';
 import navbarLogo from '../assets/expert-path-logo.png';
 
-const labels = { meetings: 'Meetings', overview: 'Overview', tasks: 'Tasks', projects: 'Projects', calendar: 'Calendar', tracker: 'Tracker', roadmap: 'Roadmap', cinemas: 'Reviews & approvals', fileUploader: 'Import tasks', jade: 'Jade analysis', members: 'Team', profile: 'My account' };
+const labels = { meetings: 'Meetings', overview: 'Overview', tasks: 'Tasks', taskFlow: 'Task flow', projects: 'Projects', calendar: 'Calendar', tracker: 'Tracker', roadmap: 'Roadmap', cinemas: 'Reviews & approvals', fileUploader: 'Import tasks', jade: 'Jade analysis', members: 'Team', profile: 'My account' };
 
 export default function Nav({ user, currentDisplay, setCurrentDisplay, search, setSearch, reviewCount = 0, notificationCount = 0 }) {
   const accountName = user?.name?.trim() || 'My account';

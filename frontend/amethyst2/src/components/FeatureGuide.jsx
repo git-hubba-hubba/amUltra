@@ -17,6 +17,11 @@ const guides = {
     description: 'Tracker lets you review and edit an AVP Governance worksheet, then save its rows as primary tasks using Add All.',
     steps: ['Open an .xlsx file containing an AVP Governance sheet.', 'Choose a project and edit the relevant cells.', 'Use Add All to save all rows to Tasks. Leaving this tab clears unsaved edits.'],
   },
+  taskFlow: {
+    title: 'Follow your tasks through time', icon: 'tasks',
+    description: 'Task flow places all tasks on colored priority rails, ordered by deadline, creation, or last update. Nodes show saved progress and arrows connect recorded dependencies.',
+    steps: ['Filter by priority, date range, status, person, or project.', 'Select a node or task row to open its details and update progress.', 'Use Go to today, row spacing, or List view to explore larger timelines.'],
+  },
   tasks: {
     title: 'Turn priorities into completed work', icon: 'tasks',
     description: 'Tasks is your shared work list. Review deadlines, take ownership of unassigned work, and break each task into manageable action items.',

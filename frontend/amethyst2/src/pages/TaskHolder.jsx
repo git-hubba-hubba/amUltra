@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Tasks from '../components/Tasks';
+import WorkspaceIcon from '../components/WorkspaceIcon';
 import { useResource } from '../lib/useResource';
 import { RecordDetail } from '../features/workspace/Records';
 import { fieldsFor } from '../features/workspace/helpers';
@@ -8,7 +9,7 @@ import RecordForm from '../features/shared/RecordForm';
 import Feedback from '../features/shared/Feedback';
 import { downloadTasks } from '../lib/taskExport';
 
-export default function TaskHolder({ user, q, members, projects }) {
+export default function TaskHolder({ user, q, members, projects, navigate }) {
   const [sort, setSort] = useState('recent');
   const [person, setPerson] = useState('');
   const [department, setDepartment] = useState('');
@@ -45,7 +46,7 @@ export default function TaskHolder({ user, q, members, projects }) {
   }
   function open(record, mode = '') { setSelected(record._id); setMode(mode); }
   return <>
-    <div className="workspace-page-heading"><div><h1>Tasks</h1><p>Review your work, update progress, or create a task.</p></div><div className="taskTools"><button disabled={exporting} onClick={exportTasks} title="Download all current tasks, including completed tasks, across all pages and filters">{exporting ? 'Exporting…' : 'Export all tasks to Excel'}</button><button className="primary" onClick={() => setCreate(true)}>New task</button></div></div>
+    <div className="workspace-page-heading"><div><h1>Tasks</h1><p>Review your work, update progress, or create a task.</p></div><div className="taskTools"><button className="task-flow-launch" onClick={() => navigate('taskFlow')}><WorkspaceIcon name="taskFlow" />Task flow</button><button disabled={exporting} onClick={exportTasks} title="Download all current tasks, including completed tasks, across all pages and filters">{exporting ? 'Exporting…' : 'Export all tasks to Excel'}</button><button className="primary" onClick={() => setCreate(true)}>New task</button></div></div>
     {exportError && <p className="error" role="alert">{exportError}</p>}
     {exportMessage && <p role="status">{exportMessage}</p>}
     <details className="workspace-filter-panel"><summary>Filter tasks{sort !== 'recent' || person || department || due || priority || completion !== 'non-completed' ? ' · Filters applied' : ' · Active tasks'}</summary>

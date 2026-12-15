@@ -1,4 +1,5 @@
 const paths = {
+  taskFlow: ['M6 3v3m0 4v4m0 4v3', 'M18 6v4a6 6 0 0 1-6 6H8', 'M4 8a2 2 0 1 0 4 0a2 2 0 1 0-4 0', 'M4 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0', 'M16 4a2 2 0 1 0 4 0a2 2 0 1 0-4 0'],
   meetings: ['M4 3h16v18H4z', 'M8 7h8M8 11h8M8 15h5'],
   overview: ['M3 3h7v7H3z', 'M14 3h7v7h-7z', 'M3 14h7v7H3z', 'M14 14h7v7h-7z'],
   tasks: ['M9 5h11M9 12h11M9 19h11', 'm3 5 1 1 2-2m-3 8 1 1 2-2m-3 8 1 1 2-2'],

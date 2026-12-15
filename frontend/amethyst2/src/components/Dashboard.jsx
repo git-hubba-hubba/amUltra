@@ -10,6 +10,7 @@ import Meetings from '../pages/Meetings';
 import Calendar from './Calendar';
 import Profile from './Profile';
 import TaskHolder from '../pages/TaskHolder';
+import TaskFlow from '../pages/TaskFlow';
 import FileUploader from './FileUploader';
 import Cinemas from './Cinemas';
 import Jade from '../pages/Jade';
@@ -60,7 +61,7 @@ export default function Dashboard({ user: initialUser, logout }) {
   };
   const pages = {
     overview: Overview, projects: Projects,
-    meetings: Meetings, tracker: Tracker, roadmap: Roadmap, tasks: TaskHolder, calendar: Calendar, profile: Profile,
+    meetings: Meetings, tracker: Tracker, roadmap: Roadmap, tasks: TaskHolder, taskFlow: TaskFlow, calendar: Calendar, profile: Profile,
     fileUploader: FileUploader, cinemas: Cinemas, members: MembersDashboard, jade: Jade,
   };
   const Page = pages[currentDisplay] || TaskHolder;

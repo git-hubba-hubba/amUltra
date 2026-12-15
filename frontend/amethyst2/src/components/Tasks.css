@@ -42,3 +42,6 @@
   .app-theme .dashboard .task-card-footer .organizer { gap: 6px; }
   .app-theme .dashboard .taskMajor.flipped .taskFlip { min-height: 460px; }
 }
+
+.app-theme .dashboard .task-flow-launch { display: inline-flex; align-items: center; gap: 7px; }
+.task-flow-launch .workspace-icon { width: 18px; height: 18px; flex-basis: 18px; }
