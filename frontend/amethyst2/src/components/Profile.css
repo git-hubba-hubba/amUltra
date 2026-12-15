@@ -1,0 +1,11 @@
+.profile-page-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.app-theme .dashboard .profile-page-heading h1 { margin: 0; }
+.app-theme .dashboard .profile-page-heading .profileLogout { margin: 0; }
+.profile-photo { display: grid; justify-items: center; gap: 10px; flex: 0 0 auto; max-width: 220px; }
+.profile-photo .myPic { display: block; }
+.profile-photo-placeholder { display: grid !important; place-items: center; background: var(--soft); color: var(--accent); font: 600 42px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.profile-photo small { font-size: 11px; text-align: center; }
+.profile-photo p { margin: 0; font-size: 12px; text-align: center; overflow-wrap: anywhere; }
+.profile-photo > button { font-size: 12px; }
+.profileContact { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .profile-photo-placeholder { font-size: 28px; } }

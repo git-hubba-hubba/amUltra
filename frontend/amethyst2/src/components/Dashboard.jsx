@@ -54,6 +54,7 @@ export default function Dashboard({ user: initialUser, logout }) {
     onChanged: projects.refresh,
     onIntakeChanged: refreshAlerts,
     onAccessChanged: session.refresh,
+    onMembersChanged: members.refresh,
     notifications,
     logout,
   };
@@ -66,7 +67,7 @@ export default function Dashboard({ user: initialUser, logout }) {
   return (
     <div className="dashboard workspace-shell" data-ecosystem={currentDisplay === 'jade' ? 'jade' : 'amethyst'}>
       <a className="skip-to-content" href="#workspace-content">Skip to content</a>
-      <Nav currentDisplay={currentDisplay} setCurrentDisplay={navigate} search={search} setSearch={setSearch} reviewCount={alerts.data?.count || 0} notificationCount={notifications.data?.unread || 0} />
+      <Nav user={context.user} currentDisplay={currentDisplay} setCurrentDisplay={navigate} search={search} setSearch={setSearch} reviewCount={alerts.data?.count || 0} notificationCount={notifications.data?.unread || 0} />
       <div className="ghadbhadi">
         <aside className="gbLeft">
           <LeftBar currentDisplay={currentDisplay} setCurrentDisplay={navigate} />

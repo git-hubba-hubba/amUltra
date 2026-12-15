@@ -1,0 +1,4 @@
+.task-deadline { display: grid; gap: 6px; padding: 14px 16px; margin: 16px 0; background: var(--soft, #383142); border: 1px solid var(--line, #51495f); border-left: 3px solid var(--accent, #d1baef); border-radius: 8px; }
+.app-theme .dashboard .task-deadline h3 { margin: 0; font-size: 13px; font-weight: 600; }
+.task-deadline time { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.task-deadline p { margin: 0; }

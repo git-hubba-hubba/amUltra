@@ -1,0 +1,9 @@
+.assignee-picker { min-width: 0; border: 1px solid var(--line, #39424c); border-radius: 10px; padding: 14px; }
+.assignee-picker legend { padding: 0 6px; font-weight: 600; }
+.assignee-picker > p { margin: 0; font-size: 13px; }
+.assignee-options { display: grid; gap: 6px; max-height: 240px; overflow-y: auto; }
+.dashboard .assignee-picker .assignee-choice { display: flex; align-items: start; gap: 10px; padding: 8px; border-radius: 6px; cursor: pointer; }
+.dashboard .assignee-picker .assignee-choice input { width: 18px; height: 18px; flex: 0 0 18px; margin-top: 2px; }
+.assignee-choice span { min-width: 0; overflow-wrap: anywhere; }
+.assignee-choice small { display: block; font-size: 12px; margin-top: 3px; }
+.assignee-choice:has(input:checked) { background: var(--soft, #383142); }

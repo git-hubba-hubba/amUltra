@@ -55,3 +55,45 @@ test('workspace members can contribute actions and track milestones without owni
   await request(app).post(`/api/tasks/${taskId}/actions`).send({ title: 'Anonymous' }).expect(401);
   await request(app).post(`/api/tasks/${taskId}/milestones`).send({ title: 'Anonymous' }).expect(401);
 });
+
+test('Most recent orders by creation time across completion states and pagination', async () => {
+ const oldest = await createTask({ title: 'Sort sample oldest', priority: 'Critical', createdAt: new Date('2026-01-01T00:00:00Z'), dueDate: new Date('2027-03-01T00:00:00Z') });
+ const middle = await createTask({ title: 'Sort sample middle', priority: 'Low', createdAt: new Date('2026-01-02T00:00:00Z'), dueDate: new Date('2027-01-01T00:00:00Z') });
+ const newest = await createTask({ title: 'Sort sample newest completed', status: 'done', createdAt: new Date('2026-01-03T00:00:00Z'), dueDate: new Date('2026-12-01T00:00:00Z') });
+ const path = '/api/tasks?q=Sort%20sample&sort=recent&completion=all&limit=2';
+ const first = await clients.Alice.get(path).expect(200);
+ assert.deepEqual(first.body.items.map(task => task._id), [id(newest), id(middle)]);
+ assert.equal(first.body.pages, 2);
+ const second = await clients.Alice.get(`${path}&page=2`).expect(200);
+ assert.deepEqual(second.body.items.map(task => task._id), [id(oldest)]);
+ const active = await clients.Alice.get('/api/tasks?q=Sort%20sample&sort=recent').expect(200);
+ assert.deepEqual(active.body.items.map(task => task._id), [id(middle), id(oldest)]);
+ const priority = await clients.Alice.get('/api/tasks?q=Sort%20sample&sort=priority&completion=all').expect(200);
+ assert.deepEqual(priority.body.items.map(task => task._id), [id(oldest), id(middle), id(newest)]);
+ const due = await clients.Alice.get('/api/tasks?q=Sort%20sample&sort=date&completion=all').expect(200);
+ assert.deepEqual(due.body.items.map(task => task._id), [id(middle), id(oldest), id(newest)]);
+});
+
+test('task collaborators can assign several members, choose an owner, and retain scoped access checks', async () => {
+ const task = await createTask({ title: 'Collaborative assignment', owner: users[0]._id });
+ const url = `/api/tasks/${id(task)}`;
+ await clients.Bob.post(`${url}/assign`).send({ assignees: [id(users[1])], __v: task.__v }).expect(403);
+ const assigned = await clients.Alice.post(`${url}/assign`).send({ assignees: [id(users[0]), id(users[1]), id(users[1])], __v: task.__v }).expect(200);
+ assert.deepEqual(assigned.body.assignees, [id(users[0]), id(users[1])]);
+ assert.equal(assigned.body.owner, id(users[0]));
+ for (const name of ['Alice', 'Bob']) {
+  const queue = await clients[name].get('/api/queue').expect(200);
+  assert.ok(queue.body.some(item => item._id === id(task)));
+ }
+ await clients.Alice.post(`${url}/assign`).send({ assignees: [id(users[0])], __v: task.__v }).expect(409);
+ await clients.Bob.post(`${url}/assign`).send({ assignees: [], __v: assigned.body.__v }).expect(400);
+ await clients.Bob.post(`${url}/assign`).send({ assignees: [id(users[2])], __v: assigned.body.__v }).expect(400);
+ await clients['Foreign admin'].post(`${url}/assign`).send({ assignees: [id(users[2])] }).expect(404);
+ const ownerChanged = await clients.Bob.post(`${url}/assign`).send({ assignees: [id(users[1]), id(users[0])], __v: assigned.body.__v }).expect(200);
+ assert.equal(ownerChanged.body.owner, id(users[1]));
+ assert.deepEqual(ownerChanged.body.assignees, [id(users[1]), id(users[0])]);
+ await clients.Bob.patch(url).send({ __v: ownerChanged.body.__v, priority: 'Critical', assignees: ownerChanged.body.assignees }).expect(403);
+ const edited = await clients.Bob.patch(url).send({ __v: ownerChanged.body.__v, assignees: [id(users[0]), id(users[1])] }).expect(200);
+ assert.equal(edited.body.owner, id(users[0]));
+ assert.equal(edited.body.assignmentHistory.length, 3);
+});

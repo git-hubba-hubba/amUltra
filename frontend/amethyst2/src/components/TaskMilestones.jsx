@@ -33,9 +33,9 @@ function Milestone({ milestone, task, onSaved }) {
   </article>;
 }
 
-export default function TaskMilestones({ task, onSaved }) {
+export default function TaskMilestones({ task, onSaved, showHeading = true }) {
   return <section className="task-milestones" aria-label="Task milestones">
-    <h2>Milestones</h2>
+    {showHeading && <h2>Milestones</h2>}
     <p>Break this task into milestones. Workspace members can add milestones and update their progress.</p>
     <MilestoneProgress task={task} />
     {(task.milestones || []).map(milestone => <Milestone key={`${milestone._id}:${milestone.progress}`} milestone={milestone} task={task} onSaved={onSaved} />)}

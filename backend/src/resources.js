@@ -28,6 +28,22 @@ const fields = {
 const adminOnly = new Set(['projects','roadmap']);
 function pick(body, kind) { const result={}; for(const key of fields[kind]) if(Object.hasOwn(body,key)) result[key]=body[key]==='' && ['startDate','dueDate','endDate','project','featured'].includes(key) ? null : body[key]; return result; }
 resources.get('/members',async(req,res)=> { const users=await User.find({organization:req.user.organization}).select('name email role department status loginEnabled sourceReference'); res.json(users.map(user=>({...user.toObject(),email:user.loginEnabled===false?'':user.email,status:user.status==='pending'?'active':user.status}))); });
+resources.post('/members/:id/admin', async (req, res) => {
+ requireValue(req.user.role === 'admin', 'A workspace or department administrator must grant admin permissions', 403);
+ requireValue(mongoose.isValidObjectId(req.params.id), 'Invalid member ID');
+ const updated = await mongoose.connection.transaction(async session => {
+  const member = await User.findOne({ _id: req.params.id, organization: req.user.organization }).session(session);
+  requireValue(member, 'Member not found', 404);
+  requireValue(isAdmin(req.user, member.department), 'You can only grant admin permissions in your department', 403);
+  requireValue(member.loginEnabled !== false, 'Administrator must have a login account');
+  requireValue(member.role === 'member', 'This member already has admin permissions', 409);
+  const result = await User.findOneAndUpdate({ _id: member._id, organization: req.user.organization, department: member.department, role: 'member', __v: member.__v }, { $set: { role: 'admin' }, $inc: { __v: 1 } }, { returnDocument: 'after', session }).select('name email role department status loginEnabled');
+  requireValue(result, 'Member changed; refresh before granting permissions', 409);
+  await Audit.create([{ organization: req.user.organization, actor: req.user._id, resource: 'members', resourceId: member._id, action: 'admin_granted', detail: { previousRole: member.role, role: 'admin', department: member.department } }], { session });
+  return result;
+ });
+ res.json(updated);
+});
 resources.get('/notifications', async (req, res) => {
  const filter = { organization: req.user.organization, recipient: req.user._id };
  const [items, unread] = await Promise.all([Notification.find(filter).sort({createdAt:-1}).limit(100).populate('sender','name'), Notification.countDocuments({...filter, readAt:null})]);
@@ -59,7 +75,8 @@ resources.get('/audit/:kind/:id',async(req,res)=> { requireValue(models[req.para
 resources.post('/tasks/:id/claim',async(req,res)=> { const task=await getItem(req,Task,req.params.id); requireValue(!['done','cancelled'].includes(task.status),'Task is closed',409); const claimed=await Task.findOneAndUpdate({...scope(req),_id:task._id,owner:null,assignees:{$in:[null,[]]},status:{$nin:['done','cancelled']}},{$set:{owner:req.user._id,assignees:[req.user._id]},$inc:{__v:1},$push:{assignmentHistory:{actor:req.user._id,next:req.user._id,at:new Date()}}},{new:true}); requireValue(claimed,'This task is already owned',409); await audit(req,'tasks',task._id,'claim'); res.json(claimed); });
 resources.post('/tasks/:id/assign',async(req,res)=> {
  const task=await getItem(req,Task,req.params.id);
- requireValue(isAdmin(req.user,task.department,task.project),'Project or department admin required',403);
+ requireValue(canEdit(req.user,task),'Only the task owner, creator, assignees, or administrator can assign members',403);
+ if (Object.hasOwn(req.body, '__v')) requireValue(Number.isInteger(req.body.__v) && req.body.__v === task.__v, 'Task changed; refresh before assigning members', 409);
  const assignees=await validateAssignees(req,req.body.assignees ?? (req.body.owner ? [req.body.owner] : []));
  task.assignmentHistory.push({actor:req.user._id,previous:task.owner,next:assignees[0],at:new Date()});
  task.assignees=assignees; task.owner=assignees[0]; await task.save();
@@ -102,7 +119,7 @@ resources.post('/:kind', async (req, res, next) => {
  requireValue(typeof data.department === 'string' && data.department.trim() && data.department !== '*', 'Department required');
  await validateProjectLink(req, data);
  requireValue(isAdmin(req.user, data.department, data.project) || (req.user.department === data.department && !adminOnly.has(kind)), 'Project or department permission required', 403);
- requireValue(!Object.hasOwn(req.body, 'owner') || ['projects', 'roadmap'].includes(kind), 'Use the admin assignment action', 403);
+ requireValue(!Object.hasOwn(req.body, 'owner') || ['projects', 'roadmap'].includes(kind), 'Use the task assignment controls', 403);
  if (Object.hasOwn(req.body, 'owner') && ['projects', 'roadmap'].includes(kind)) {
   requireValue(isAdmin(req.user, data.department, data.project), 'Admin assignment required', 403);
   if (req.body.owner) await validateUser(req, req.body.owner);
@@ -125,7 +142,7 @@ resources.patch('/:kind/:id', async (req, res, next) => {
  const freezeOnly = kind === 'tasks' && Object.hasOwn(req.body, 'frozen') && Object.keys(req.body).every(key => ['frozen', '__v'].includes(key));
  requireValue(freezeOnly || (canEdit(req.user, item, kind) && (!adminOnly.has(kind) || managesItem)), 'Not permitted', 403);
  requireValue(Number.isInteger(req.body.__v) && req.body.__v === item.__v, 'Record changed; refresh before saving', 409);
- requireValue(!Object.hasOwn(req.body, 'owner') || ['projects', 'roadmap'].includes(kind), 'Use admin assignment', 403);
+ requireValue(!Object.hasOwn(req.body, 'owner') || ['projects', 'roadmap'].includes(kind), 'Use the task assignment controls', 403);
  const data = pick(req.body, kind);
  if (kind === 'tasks' && Object.hasOwn(data, 'frozen')) requireValue(typeof data.frozen === 'boolean', 'Frozen must be a boolean');
  if (Object.hasOwn(req.body, 'owner') && ['projects', 'roadmap'].includes(kind)) {
@@ -147,8 +164,8 @@ resources.patch('/:kind/:id', async (req, res, next) => {
  if (kind === 'tasks' && Object.hasOwn(req.body, 'assignees')) {
   const ids = await validateAssignees(req, req.body.assignees);
   const previous = (item.assignees?.length ? item.assignees : item.owner ? [item.owner] : []).map(String);
-  requireValue(managesItem || (ids.length === previous.length && ids.every(id => previous.includes(id))), 'Admin assignment required', 403);
-  data.assignees = managesItem ? ids : previous; data.owner = data.assignees[0];
+  if (ids.length !== previous.length || ids.some((id, index) => id !== previous[index])) item.assignmentHistory.push({ actor: req.user._id, previous: item.owner, next: ids[0], at: new Date() });
+  data.assignees = ids; data.owner = ids[0];
  }
  const combined = { ...item.toObject(), ...data };
  if (Object.hasOwn(data, 'project') || Object.hasOwn(data, 'department')) await validateProjectLink(req, combined);

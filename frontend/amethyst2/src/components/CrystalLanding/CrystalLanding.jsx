@@ -1,3 +1,4 @@
+import BrandTitle from '../BrandTitle';
 import { useEffect, useState } from 'react'
 import logo from '../../assets/amethyst-logo.png'
 import './CrystalLanding.css'
@@ -25,8 +26,8 @@ export default function CrystalLanding({ onEnter }) {
 
   return (
     <main className="entry-page">
-      <header className="entry-brand"><span className="brand-gem" aria-hidden="true">◇</span> AMETHYST PLUS <span className="brand-caption">SCHEDULING HUB</span></header>
-      <section className={`crystal-entry ${stage === 'breaking' ? 'is-breaking' : ''}`} aria-label="Enter Amethyst Plus">
+      <header className="entry-brand"><span className="brand-gem" aria-hidden="true">◇</span> <BrandTitle /> <span className="brand-caption">SCHEDULING HUB</span></header>
+      <section className={`crystal-entry ${stage === 'breaking' ? 'is-breaking' : ''}`} aria-label="Enter Amethyst by Aurora">
         <p className="eyebrow">A LITTLE DISCOVERY BEFORE YOUR DAY</p>
         <h1>Break into something brilliant.</h1>
         <p className="entry-description">Your next chapter is just beneath the surface.</p>
@@ -55,7 +56,7 @@ export default function CrystalLanding({ onEnter }) {
           <button className="text-button" onClick={onEnter}>Skip to sign in ↗</button>
         </div>
       </section>
-      <footer className="entry-footer"><span>Clarity. Connection. Possibility.</span><span>AMETHYST PLUS</span></footer>
+      <footer className="entry-footer"><span>Clarity. Connection. Possibility.</span><BrandTitle /></footer>
     </main>
   )
 }

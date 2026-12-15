@@ -1,0 +1,40 @@
+.app-theme .workspace-shell .app-modal.task-detail-modal { font-family: inherit; padding: 24px; width: min(700px, calc(100vw - 24px)); }
+.app-theme .dashboard .task-detail-modal .modal-heading { margin: 0 0 16px; padding-bottom: 16px; }
+.app-theme .dashboard .task-detail-modal .modal-heading h2 { font-size: 22px; font-weight: 600; line-height: 1.35; font-family: inherit; margin: 0; }
+.task-detail-content { display: grid; gap: 16px; }
+.task-detail-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; text-transform: capitalize; }
+.app-theme .dashboard .task-detail-freeze-hint { display: block; font-size: 11px; margin-top: 8px; color: var(--muted); }
+.app-theme .dashboard .task-detail-modal .task-freeze-surface { padding: 0; margin: 0; border-radius: 8px; }
+.app-theme .dashboard .task-detail-modal .task-deadline { margin: 0; }
+.app-theme .dashboard .task-detail-modal h3 { font: inherit; font-size: 14px; font-weight: 600; margin: 0 0 8px; }
+.app-theme .dashboard .task-detail-modal p { margin: 0; font-size: 14px; line-height: 1.6; }
+.app-theme .dashboard .task-detail-modal dl { display: grid; grid-template-columns: minmax(100px, 140px) minmax(0, 1fr); gap: 8px 16px; margin: 16px 0 0; font-size: 13px; }
+.task-detail-modal dt { color: var(--muted); }
+.task-detail-modal dd { margin: 0; overflow-wrap: anywhere; }
+.task-detail-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.app-theme .dashboard .task-detail-actions button { font-size: 12px; padding: 8px 12px; }
+.task-detail-sections { display: grid; gap: 10px; }
+.app-theme .dashboard .task-detail-section { margin: 0; border: 1px solid var(--line); border-radius: 10px; }
+.task-detail-section > summary { padding: 13px 16px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.task-detail-section[open] > summary { border-bottom: 1px solid var(--line); }
+.task-detail-section-body { padding: 16px; }
+.app-theme .dashboard .task-detail-modal .record-form { margin: 0; gap: 12px; }
+.app-theme .dashboard .task-detail-modal .record-form + .record-form { margin-top: 16px; }
+.app-theme .dashboard .task-detail-modal .action-item + .record-form { margin-top: 12px; }
+.app-theme .dashboard .task-detail-modal .task-milestones { margin: 0; }
+.task-detail-modal .task-milestone { margin: 12px 0; padding: 12px; }
+.app-theme .dashboard .task-detail-modal .task-milestones > p { margin-bottom: 12px; }
+.app-theme .dashboard .task-detail-modal .task-milestone .section-heading { margin: 0 0 8px; }
+.task-detail-confirm, .task-detail-cinema { border-top: 1px solid var(--line); padding-top: 16px; }
+.app-theme .dashboard .task-detail-blocker { margin-top: 12px; padding: 10px 12px; border-left: 3px solid var(--danger); background: var(--soft); }
+.app-theme .dashboard .task-detail-modal .source-reference { font-size: 12px; padding-top: 4px; }
+@media (max-width: 560px) {
+  .app-theme .workspace-shell .app-modal.task-detail-modal { padding: 18px; }
+  .app-theme .dashboard .task-detail-modal .modal-heading h2 { font-size: 19px; }
+  .app-theme .dashboard .task-detail-modal dl { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .task-detail-modal dd + dt { margin-top: 8px; }
+  .task-detail-section-body { padding: 12px; }
+}
+
+.app-theme .dashboard .task-detail-modal .task-freeze-surface:not(.is-frozen) { border: 0; }
+.app-theme .dashboard .task-detail-modal .task-freeze-surface.is-frozen { padding: 12px; }

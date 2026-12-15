@@ -1,7 +1,8 @@
 import { Router } from 'express';
+import multer from 'multer';
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
 import { rateLimit } from 'express-rate-limit';
-import { User, Session, ProjectAccess } from './models.js';
+import { User, Session, ProjectAccess, Audit } from './models.js';
 import { requireValue } from './policy.js';
 export const hashPassword = password => { const salt = randomBytes(16).toString('hex'); return `${salt}:${scryptSync(password,salt,64).toString('hex')}`; };
 // Match the salt and scrypt output produced by hashPassword before decoding.
@@ -16,7 +17,7 @@ export function verifyPassword(password, storedHash) {
   return hasValidFormat && matches;
 }
 const digest = value => createHash('sha256').update(value).digest('hex');
-export const publicUser = u => ({ _id: u._id, name: u.name, email: u.email, role: u.role, department: u.department, status: u.status, projectAdminIds: u.projectAdminIds || [] });
+export const publicUser = u => ({ _id: u._id, name: u.name, email: u.email, role: u.role, department: u.department, status: u.status, projectAdminIds: u.projectAdminIds || [], profileImageUrl: u.profileImageUpdatedAt ? `/api/auth/me/photo?v=${new Date(u.profileImageUpdatedAt).getTime()}` : null });
 async function loadAccess(user) {
  // Earlier versions held new accounts pending. Those accounts can now sign in.
  if (user.status === 'pending') {
@@ -63,4 +64,25 @@ auth.post('/login', async (req, res) => {
   res.json(publicUser(user));
 });
 auth.get('/me',authenticate,(req,res)=>res.json(publicUser(req.user)));
+const profileUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1, fields: 0 } });
+const receiveProfilePhoto = profileUpload.single('file');
+auth.post('/me/photo', authenticate, (req, res, next) => receiveProfilePhoto(req, res, error => { if (error && error.code !== 'LIMIT_FILE_SIZE') error.status = 400; next(error); }), async (req, res) => {
+ const file = req.file;
+ requireValue(file, 'Choose a profile image');
+ const bytes = file.buffer;
+ const png = bytes.length > 44 && bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10])) && bytes.toString('ascii',12,16) === 'IHDR' && bytes.toString('ascii',bytes.length-8,bytes.length-4) === 'IEND';
+ const jpeg = bytes.length > 128 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255 && bytes[bytes.length-2] === 255 && bytes[bytes.length-1] === 217;
+ requireValue((png && file.mimetype === 'image/png') || (jpeg && file.mimetype === 'image/jpeg'), 'Choose a valid PNG or JPEG profile image');
+ if (png) requireValue(bytes.readUInt32BE(16) > 0 && bytes.readUInt32BE(20) > 0 && bytes.readUInt32BE(16) <= 4096 && bytes.readUInt32BE(20) <= 4096, 'Profile image dimensions must be 4,096 pixels or fewer');
+ const updated = await User.findOneAndUpdate({ _id: req.user._id, organization: req.user.organization }, { $set: { profileImage: bytes, profileImageType: png ? 'image/png' : 'image/jpeg', profileImageUpdatedAt: new Date() }, $inc: { __v: 1 } }, { returnDocument: 'after' });
+ await Audit.create({ organization: req.user.organization, actor: req.user._id, resource: 'members', resourceId: req.user._id, action: 'profile_image_updated' });
+ res.json(publicUser(updated));
+});
+auth.get('/me/photo', authenticate, async (req, res) => {
+ const user = await User.findOne({ _id: req.user._id, organization: req.user.organization }).select('+profileImage');
+ requireValue(user?.profileImage && user.profileImageType, 'No profile image saved', 404);
+ res.set('Cache-Control', 'private, no-store');
+ res.type(user.profileImageType).send(user.profileImage);
+});
+
 auth.post('/logout',async(req,res)=> { if(typeof req.cookies.amethyst==='string') await Session.deleteOne({tokenHash:digest(req.cookies.amethyst)}); res.clearCookie('amethyst',{path:'/'}).json({ok:true}); });

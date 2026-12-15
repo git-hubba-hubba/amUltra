@@ -76,7 +76,7 @@ export async function listRecords(req, Model, kind) {
           _priorityOrder: { $indexOfArray: [['Critical', 'High', 'Medium', 'Low'], '$priority'] },
           _missingDate: { $cond: [{ $ifNull: [`$${dateKey}`, false] }, 0, 1] },
         } },
-        { $sort: kind === 'tasks' ? { _completedOrder: 1, ...sort } : sort }, { $skip: (page - 1) * limit }, { $limit: limit },
+        { $sort: kind === 'tasks' && req.query.sort !== 'recent' ? { _completedOrder: 1, ...sort } : sort }, { $skip: (page - 1) * limit }, { $limit: limit },
         { $unset: ['_priorityOrder', '_missingDate', '_completedOrder'] },
       ],
       counts: [{ $count: 'total' }],

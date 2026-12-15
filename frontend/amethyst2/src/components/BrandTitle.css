@@ -1,0 +1,8 @@
+.brand-title { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; letter-spacing: -.02em; line-height: 1.2; }
+.brand-name { font-weight: 600; }
+.brand-title .brand-attribution { font-size: max(9px, .65em); font-weight: 400; letter-spacing: .015em; line-height: 1.2; color: inherit; }
+.workspace-logo .brand-title { display: grid; justify-items: start; gap: 2px; }
+.entry-brand .brand-title { font-size: 16px; }
+.entry-footer .brand-title { font-size: 12px; }
+.app-theme .entry-footer { flex-wrap: wrap; gap: 8px 20px; }
+.app-theme .brand-title .brand-attribution { color: inherit; }

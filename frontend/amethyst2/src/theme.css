@@ -1,27 +1,30 @@
-/* Shared silver, sky blue, and yellow palette; purple and silver in dark mode. */
+/* Logo-inspired royal blue, silver, and lime in light mode. */
 .app-theme {
-  --bg: #edf3f8;
-  --surface: #fafcfe;
-  --soft: #dfedf8;
-  --text: #233344;
-  --muted: #536779;
-  --line: #c4cfd9;
-  --accent: #245d85;
-  --secondary: #3a6380;
-  --trim: #d8b439;
-  --warm: #f1d469;
-  --warm-hover: #e6c34f;
-  --warm-soft: #fff6d4;
-  --warm-line: #d8b439;
-  --warm-text: #71560c;
-  --on-warm: #302a17;
-  --silver-soft: #e8edf2;
-  --silver-line: #c4cfd9;
+  --bg: #dce9ff;
+  --surface: #f6f8fc;
+  --soft: #cbdfff;
+  --text: #102b52;
+  --muted: #425d7d;
+  --line: #b4c1d2;
+  --accent: #1557cc;
+  --secondary: #164b9d;
+  --trim: #83b51e;
+  --warm: #b7ec3b;
+  --warm-hover: #a5da2a;
+  --warm-soft: #edf8d6;
+  --warm-line: #8cb92c;
+  --warm-text: #38520b;
+  --on-warm: #203208;
+  --silver-soft: #e3e9f1;
+  --silver-line: #acbacb;
   --silver-glint: #ffffff;
-  --silver-shadow: 0 3px 12px #2637470a;
+  --silver-shadow: 0 3px 12px #173b6b12;
+  --brand-blue: #184fb8;
+  --brand-blue-deep: #0b2b75;
+  --on-brand: #f0f5ff;
   --danger: #a43d39;
-  --success: #35664b;
-  --shadow: 0 8px 28px #304a6010;
+  --success: #396318;
+  --shadow: 0 8px 28px #24487714;
   color: var(--text);
   background: var(--bg);
   min-height: 100vh;
@@ -213,3 +216,23 @@
 @media (max-width: 700px) {
   .taskFreezeControls { left: 12px; right: 12px; gap: 4px; }
 }
+
+/* The light workspace takes its blue, silver, and lime accents from the logo. */
+.app-theme[data-theme='light'] .workspace-shell .workspace-topbar {
+  background: linear-gradient(115deg, var(--brand-blue-deep), var(--brand-blue));
+  border-bottom: 2px solid var(--trim);
+  color: var(--on-brand);
+}
+.app-theme[data-theme='light'] .workspace-shell .workspace-logo,
+.app-theme[data-theme='light'] .workspace-shell .workspace-account,
+.app-theme[data-theme='light'] .workspace-shell .workspace-account[aria-current='page'] { color: var(--on-brand); }
+.app-theme[data-theme='light'] .workspace-shell .workspace-logo:hover { background: transparent; color: var(--on-brand); }
+.app-theme[data-theme='light'] .workspace-shell .workspace-account:hover { color: #d2f791; background: #ffffff12; }
+.app-theme[data-theme='light'] .workspace-location { color: #d5e3fc; border-color: #9db7e2; }
+.app-theme[data-theme='light'] .workspace-shell .workspace-search input { background: #ffffff14; color: var(--on-brand); border-color: #99b4e0; }
+.app-theme[data-theme='light'] .workspace-shell .workspace-search input::placeholder,
+.app-theme[data-theme='light'] .workspace-search > .workspace-icon { color: #d5e3fc; }
+.app-theme[data-theme='light'] .workspace-shell .gbLeft { background: var(--silver-soft); border-color: var(--silver-line); }
+.app-theme[data-theme='light'] .workspace-shell .workspace-nav-link[aria-current='page'] { background: var(--warm-soft); color: var(--brand-blue-deep); border-color: var(--trim); }
+.app-theme[data-theme='light'] .workspace-shell .profileSubNav button[aria-pressed='true'] { background: var(--warm-soft); border-bottom-color: var(--trim); }
+.app-theme[data-theme='light'] .login-logo { filter: drop-shadow(0 0 24px #1557cc20); }

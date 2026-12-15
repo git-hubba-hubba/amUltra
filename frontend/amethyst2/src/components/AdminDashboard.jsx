@@ -4,8 +4,9 @@ import { GeneratedTask } from './FileUploader';
 import { useResource } from '../lib/useResource';
 import { admin } from '../features/workspace/helpers';
 import Feedback from '../features/shared/Feedback';
+import MemberAdminPermissions from './MemberAdminPermissions';
 
-export default function AdminDashboard({ user, members, q = '', onChanged }) {
+export default function AdminDashboard({ user, members, q = '', onChanged, onMembersChanged }) {
   const [confirmClear, setConfirmClear] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [clearError, setClearError] = useState('');
@@ -31,6 +32,7 @@ export default function AdminDashboard({ user, members, q = '', onChanged }) {
   }
   return <section aria-label="Admin Dashboard">
     <div className="section-heading"><h2>Admin Dashboard</h2><button disabled={proposals.loading || clearing || !pending.length} onClick={() => { setConfirmClear(true); setClearError(''); setClearMessage(''); }}>Clear all tasks</button></div>
+    <MemberAdminPermissions user={user} members={members} q={q} onGranted={onMembersChanged} />
     {confirmClear && <section className="panel" aria-label="Confirm clear pending tasks">
       <p>Clear all pending review items you manage, including items outside the current search? Approved tasks will be kept.</p>
       <div className="button-row"><button className="danger" disabled={clearing} onClick={clearAll}>{clearing ? 'Clearing…' : 'Confirm clear all'}</button><button disabled={clearing} onClick={() => { setConfirmClear(false); setClearError(''); }}>Cancel</button></div>

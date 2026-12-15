@@ -1,3 +1,4 @@
+import BrandTitle from '../../components/BrandTitle';
 import { useState } from 'react';
 import { api } from '../../lib/api';
 import { useResource } from '../../lib/useResource';
@@ -7,12 +8,12 @@ function AuthFrame({ children }) {
   return (
     <main className="entry-page">
       <header className="entry-brand">
-        <span className="brand-gem" aria-hidden="true">◇</span> AMETHYST PLUS
+        <span className="brand-gem" aria-hidden="true">◇</span> <BrandTitle />
         <span className="brand-caption">SCHEDULING HUB</span>
       </header>
       <section className="login-card">{children}</section>
       <footer className="entry-footer">
-        <span>Clarity. Connection. Possibility.</span><span>AMETHYST PLUS</span>
+        <span>Clarity. Connection. Possibility.</span><BrandTitle />
       </footer>
     </main>
   );

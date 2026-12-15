@@ -116,7 +116,7 @@ test('all resource access and reference validation stay inside the current organ
   await clients.Alice.post('/api/tasks').send({ title: 'Bad reference', department: 'Engineering', project: id(foreignProject) }).expect(404);
 });
 
-test('only a department admin can assign tasks, including create and PATCH bypass attempts', async () => {
+test('unrelated members cannot assign tasks or bypass ownership fields', async () => {
   const task = await createTask();
   await clients.Alice.post(`/api/tasks/${task._id}/assign`).send({ owner: users[3]._id }).expect(403);
   await clients.Alice.post('/api/tasks').send({ title: 'Bypass', department: 'Engineering', owner: users[3]._id }).expect(403);
@@ -365,7 +365,8 @@ test('project grants cover intake, transcript proposals and Cinema without expan
   await clients.Alice.post('/api/tasks').send({ title: 'Wrong department', department: 'Engineering', project: id(project) }).expect(400);
   await clients.Admin.delete(`/api/projects/${project._id}`).expect(200);
   assert.ok(!(await clients.Alice.get('/api/auth/me').expect(200)).body.projectAdminIds.includes(id(project)));
-  await clients.Alice.post(`/api/tasks/${task._id}/assign`).send({ owner: id(users[3]) }).expect(403);
+  // The task owner retains assignment rights independently of project administration.
+  await clients.Alice.post(`/api/tasks/${task._id}/assign`).send({ owner: id(users[3]) }).expect(200);
 });
 
 test('screenshot data maps to linked components, disables directory logins, and reruns without duplicates', async () => {
@@ -581,7 +582,7 @@ test('tasks require validated delegation and multiple assignees share queues and
  }
  const editableTask = (await clients.Bob.get(`/api/tasks/${created.body._id}`).expect(200)).body;
  await clients.Bob.patch(`/api/tasks/${created.body._id}`).send({ __v: editableTask.__v, description: 'Co-assignee edit', assignees: [...created.body.assignees].reverse() }).expect(200);
- await clients.Bob.post(`/api/tasks/${created.body._id}/assign`).send({ assignees: [id(users[3])] }).expect(403);
+ await clients.Bob.post(`/api/tasks/${created.body._id}/assign`).send({ assignees: [id(users[3])] }).expect(200);
  await clients.Admin.post(`/api/tasks/${created.body._id}/assign`).send({ assignees: [] }).expect(400);
  await clients.Admin.post(`/api/tasks/${created.body._id}/assign`).send({ assignees: [id(users[3])] }).expect(200);
  assert.ok(!(await clients.Alice.get('/api/queue').expect(200)).body.some(task => task._id === created.body._id));
