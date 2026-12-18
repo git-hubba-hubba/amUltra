@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { overviewFocus } from './overview-focus.js';
 import { Task, Project } from './models.js';
 import { requireValue, rankTasks } from './policy.js';
 import { keywordFilter } from './queries.js';
@@ -58,6 +59,7 @@ export async function getOverview(req, res) {
         ? `${count(upcoming, 'task')} due in the next ${days} days. ${overdue ? `${count(overdue, 'task')} already past the deadline. ` : ''}${undated ? `${count(undated, 'task')} still need${undated === 1 ? 's' : ''} a deadline.` : ''}`.trim()
         : `No unfinished tasks are due in the next ${days} days, overdue, or missing a deadline.`,
       actions,
+      focus: overviewFocus(list, projects, days),
       sources: list.slice(0, 8),
     };
   };

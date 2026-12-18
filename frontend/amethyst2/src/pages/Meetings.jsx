@@ -75,7 +75,7 @@ export default function Meetings({ user, q = '' }) {
     groups.get(label).push(meeting);
   }
   return <>
-    <div className="workspace-page-heading"><div><h1>Meetings</h1><p>Keep notes and summaries together by meeting date.</p></div><button className="primary" onClick={() => setSelected({})}>New meeting</button></div>
+    <div className="workspace-page-heading"><div><h1>Meetings</h1><p>Keep notes and summaries together by meeting date.</p></div><button className="primary" onClick={() => setSelected({})}>Upload Meeting Transcript</button></div>
     <div className="toolbar"><label>Meeting date<input type="date" value={date} onChange={event => setDate(event.target.value)} /></label>{date && <button onClick={() => setDate('')}>All dates</button>}</div>
     {message && <p role="status">{message}</p>}
     <Feedback loading={meetings.loading} error={meetings.error} empty={!meetings.data?.items.length} />

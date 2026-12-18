@@ -1,0 +1,142 @@
+[
+  {
+    "key": "ep-foundation",
+    "title": "Expert Path 1.0 — Foundation, Launch & Deploy",
+    "description": "Framework design, pilot, training, deployment, impact measurement, and sustainment.",
+    "phase": "EP 1.0"
+  },
+  {
+    "key": "ep-refinement",
+    "title": "Expert Path 2.0 — By Experts, For Experts",
+    "description": "Persona-based paths, behavior mapping, model refinements, reporting, and quality measurement.",
+    "phase": "EP 2.0"
+  },
+  {
+    "key": "ep-expansion",
+    "title": "Expert Path 3.0 — Quality CX by Customer Need",
+    "description": "Expand Expert Path across chat, offline, and technical-support channels, with integrations and adoption.",
+    "phase": "EP 3.0"
+  },
+  {
+    "key": "compass",
+    "title": "Compass & Expert Path AI Integration",
+    "description": "Connect Expert Path calls, insights, and KPI information with Compass.",
+    "taskTitles": [
+      "Link to EP call in Compass",
+      "EP AI / Compass Integration Rollout: Greenlight has been recieved to proceed & begin development (all development excluding actual compass integration until Compass team is ready (targeting December)"
+    ]
+  },
+  {
+    "key": "firstnet",
+    "title": "FirstNet Retention & Care Flows",
+    "description": "Track churn-risk notifications and FirstNet & Family care flow requirements.",
+    "taskTitles": [
+      "FirstNet & Family flow items + IRU vs CRU",
+      "“High Propensity-to-Churn” expert notification feature (FN, AIA-B) (ChatR Use case 309 converted to 8620)"
+    ]
+  },
+  {
+    "key": "ccai",
+    "title": "Google Dialogflow & CCAI-IVR Enablement",
+    "description": "Coordinate the CCAI-IVR statement of work and Dialogflow access dependencies.",
+    "taskTitles": [
+      "SOW: Google CCAI-IVR"
+    ]
+  },
+  {
+    "key": "dynamics",
+    "title": "Chat & Microsoft Dynamics Integration",
+    "description": "Coordinate chat integration requirements, API access, and rollout during the Nuance-to-Dynamics transition.",
+    "taskTitles": [
+      "Chat / Microsoft Dynamics Integration & Rollout"
+    ]
+  },
+  {
+    "key": "solution-assistant",
+    "title": "Sales Assessment & Solution Assistant",
+    "description": "Support discovery and tailored sales pitches, with repeat-caller and unresolved-issue guardrails.",
+    "taskTitles": [
+      "Repeat Caller Detection: Emphasized identifying repeat contacts and resolving issues before presenting sales offers.",
+      "Evaluate and design workflow logic that detects unresolved customer issues and suppresses selling until issues are resolved. + Repeat Caller Detection: Emphasized identifying repeat contacts and resolving issues before presenting sales offers.",
+      "Sales Assesment - Allows the agent to ask questions for like discovery sales\nquestions. And then as they're getting answers, it'll\npopulate a form with those answers.\nAnd then when they're ready to pitch, they'll click a\nbutton that says, you know, ready to pitch fiber or\nwhatever it is. And then the Al will look at the\nanswers to the questions and come up with a\ncustom pitch based on that, based on those\nquestions.",
+      "EP AI History: replace Disposition with \"Was a new product or service offered\""
+    ]
+  },
+  {
+    "key": "fiber",
+    "title": "Fiber Sales Automation & Follow-up",
+    "description": "Organize fiber quote automation, missed-opportunity follow-up, and promotion deployment.",
+    "taskTitles": [
+      "Ask ATT - where as we're grabbing all that information with\nthat sales pitch, it'll then push it over. Well, first you'll\ntalk to ClearView and kind of verify it with the\ncustomer. Then it'll take all the information that was\ngathered from the call, present it to the agent, and\nthe agent can either input new information or make\nadjustments to it or just send it through as is\nand then it'll send it to Salesforce to automatically\ngenerate a quote for fiber.",
+      "2.0 Missed Fiber oportunities: automation to send these over for followup",
+      "Fiber Green Promotion Deployment"
+    ]
+  },
+  {
+    "key": "billing",
+    "title": "Billing Communications Management",
+    "description": "Deliver a first-bill breakdown through the Billing Communications Management API (Use Case 0021730).",
+    "taskTitles": [
+      "Billing Communications Management (Use Case 0021730): first-bill breakdown via API"
+    ]
+  },
+  {
+    "key": "access",
+    "title": "Entra SSO & SailPoint Access Governance",
+    "description": "Coordinate Entra migration and SailPoint access approval and audit processes.",
+    "taskTitles": [
+      "Dan W. / ATT migration to Entra SSO",
+      "SailPoint Access Approval and Audit Process"
+    ]
+  },
+  {
+    "key": "compliance",
+    "title": "Expert Path Scoring & Compliance Improvements",
+    "description": "Improve disclosure recognition, procedure triggers, scoring behavior, compliance tickets, and checklist efficiency.",
+    "taskTitles": [
+      "Governance Approval Sentiment tracking (ChatR Use case 309 converted to 8620)",
+      "Disclosure Recognition Inconsistency",
+      "Disable \"Reason for Score Change\" feature for procedures being updated manually.",
+      "Make sales discovery behaviors non-applicable on disconnect calls. Sales group agents are being graded on new sales behaviors (e.g., conduct discovery questions), but customers sometimes call to disconnect or follow up on an existing disconnect.",
+      "Procedure trigger accuracy",
+      "Octavio's Case Study to sharpen up 3 out of 4 mile markers",
+      "Update BB Facts to be stated in the present tense",
+      "Stand up BCS Inspection category in COBC tickets",
+      "Experts want the ability to see scoring percentages after call scoring is completed. Don't want call access, but want to see scores to ensure accuracy. \"Call just concluded x minutes ago, you recieved x% on EP score\".",
+      "Reduction of \"Checklists\" (TOKENS Needed)"
+    ]
+  },
+  {
+    "key": "analytics",
+    "title": "Expert Path Analytics & Coaching",
+    "description": "Organize hold-time ROI analysis, KPI reporting, sales-data matching, dashboard filters, and coaching views.",
+    "taskTitles": [
+      "Octavio's Case Study - Hold Time ROI Impact",
+      "Silent & Hold Time tied to KPIs",
+      "Stitch call transcription data with posted sales report",
+      "Ability to filter partner-related metrics on the Expert Path AI dashboard by specific partner name",
+      "Add in Mile Marker percentage on development plans under each strength and opportunity",
+      "EP CODE PBI: week over week without have to filter by just the calendar filter",
+      "EP AI History: Opion to view transcript-only view without scoring highlights",
+      "Include hierchy slicers in EP AI: Tickets and Trends & Export"
+    ]
+  },
+  {
+    "key": "routing",
+    "title": "ChatR Call Routing & Hold Experience",
+    "description": "Coordinate misroute and transfer tickets, transfer guardrails, and actionable hold alerts.",
+    "taskTitles": [
+      "Combine misroute and transfer ticket",
+      "Build in transfer guardrail or stop sign to trigger a required disposition of the call",
+      "Have the hold indicator actionable so the expert must do some kind of action to acknowledge to move forward (make flashing red)"
+    ]
+  },
+  {
+    "key": "bilingual",
+    "title": "Bilingual Transcription & Language Switching",
+    "description": "Scope English-to-Spanish language switching and its transcription requirements.",
+    "taskTitles": [
+      "Need to scope the effort of spang-lish. Many times customers start in english and then switch to spanish once they know the expert speaks it."
+    ]
+  }
+]

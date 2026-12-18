@@ -13,8 +13,8 @@ const guides = {
     steps: ['Create a meeting with a title and date.', 'Type notes and a summary, or upload TXT, Markdown, VTT, or SRT files.', 'Save the meeting, then open it any time to review or update its notes.'],
   },
   tracker: {
-    title: 'Organize your governance workbook', icon: 'tracker',
-    description: 'Tracker lets you review and edit an AVP Governance worksheet, then save its rows as primary tasks using Add All.',
+    title: 'Track tasks from your documents', icon: 'tracker',
+    description: 'Doc Tracker lets you upload a workbook, review and edit its task rows, organize them by project, and save them as primary tasks using Add All. Workbooks must include an AVP Governance worksheet.',
     steps: ['Open an .xlsx file containing an AVP Governance sheet.', 'Choose a project and edit the relevant cells.', 'Use Add All to save all rows to Tasks. Leaving this tab clears unsaved edits.'],
   },
   taskFlow: {
@@ -30,7 +30,7 @@ const guides = {
   projects: {
     title: 'Give related work a shared direction', icon: 'projects',
     description: 'Projects group related work around a common goal, department, and timeline. Use them to understand the purpose behind individual tasks.',
-    steps: ['Browse the project spotlight or filter the project list.', 'Open a project card to review its owner, dates, and description.', 'Workspace administrators can create projects; authorized administrators can edit them.'],
+    steps: ['Compare project completion, task counts, and upcoming deadlines, or filter by department and priority.', 'Open a project card to review its owner, dates, and description.', 'Workspace administrators can create projects; authorized administrators can edit them.'],
   },
   calendar: {
     title: 'Plan around your shared schedule', icon: 'calendar',
@@ -49,8 +49,8 @@ const guides = {
   },
   members: {
     title: 'Find the right people and responsibilities', icon: 'team',
-    description: 'Team is the workspace directory. See each member’s department, account status, role, and approved project administration scope.',
-    steps: ['Search for a member using the search field above.', 'Filter by department or role to narrow the directory.', 'Include imported directory entries when you also need people without login accounts.'],
+    description: 'Member cards show department, task completion, assigned work, and administration scope. Completion counts finished tasks; individual bars use saved milestones or action items.',
+    steps: ['Search for a member using the search field above.', 'Filter by department or role to narrow the directory.', 'Select an assigned task to view or update its progress. Include directory entries to see people without login accounts.'],
   },
   roadmap: {
     title: 'See how work fits into the bigger plan', icon: 'roadmap',

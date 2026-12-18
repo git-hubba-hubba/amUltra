@@ -1,0 +1,29 @@
+.member-card-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.member-progress-card { min-width:0; padding:22px; border:1px solid var(--line); border-radius:16px; background:var(--surface); box-shadow:0 5px 18px #122f6110; }
+.member-progress-card header { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+.member-avatar { position:relative; flex:0 0 56px; height:56px; border-radius:50%; background:var(--soft); color:var(--accent); display:grid; place-items:center; font-weight:700; overflow:hidden; }
+.member-avatar img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1; }
+.member-identity { flex:1; min-width:100px; }
+.member-identity h2 { margin:0; font-size:16px; overflow-wrap:anywhere; }
+.member-identity p { margin:5px 0 0; font-size:12px; color:var(--muted); }
+.member-department { border-radius:20px; padding:5px 12px; background:var(--accent); color:white; font-size:11px; overflow-wrap:anywhere; max-width:100%; }
+.member-work-heading { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:22px; align-items:center; }
+.member-work-heading h3 { margin:0; font-size:13px; color:var(--accent); }
+.member-work-status { font-size:11px; color:var(--muted); }
+.member-work-status.needs-attention { color:var(--danger); }
+.member-completion { display:flex; gap:14px; align-items:center; margin-top:12px; }
+.member-completion progress { width:100%; height:12px; accent-color:var(--accent); }
+.member-work-counts { display:flex; flex-wrap:wrap; gap:8px 18px; font-size:11px; margin:12px 0 18px; color:var(--muted); }
+.member-assigned-work { border-top:1px solid var(--line); padding-top:12px; }
+.member-assigned-work summary { cursor:pointer; font-size:12px; font-weight:600; }
+.member-task-list { max-height:250px; overflow:auto; margin-top:8px; }
+.app-theme .dashboard .member-task-item { display:flex; align-items:center; justify-content:space-between; gap:14px; width:100%; text-align:left; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; padding:12px 2px; }
+.app-theme .dashboard .member-task-item:hover { background:var(--soft); }
+.member-task-item > span:first-child { display:grid; gap:5px; min-width:0; }
+.member-task-item strong { font-size:12px; overflow-wrap:anywhere; }
+.member-task-item small { font-size:10px; color:var(--muted); }
+.member-task-progress { flex:0 0 120px; display:grid; gap:5px; text-align:right; }
+.member-task-progress progress { width:100%; height:6px; accent-color:var(--success); }
+.member-progress-card footer { display:grid; gap:4px; margin-top:16px; padding-top:12px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; overflow-wrap:anywhere; }
+@media(max-width:1100px) { .member-card-grid { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:450px) { .member-progress-card { padding:16px; } .app-theme .dashboard .member-task-item { flex-direction:column; align-items:stretch; } .member-task-progress { flex-basis:auto; text-align:left; max-width:180px; } }

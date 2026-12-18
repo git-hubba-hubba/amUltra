@@ -2,8 +2,8 @@ import WorkspaceIcon from './WorkspaceIcon';
 
 const links = [
   ['overview', 'Overview'], ['tasks', 'Tasks'], ['taskFlow', 'Task flow'], ['projects', 'Projects'],
-  ['calendar', 'Calendar'], ['meetings', 'Meetings'], ['tracker', 'Tracker'],
-  ['roadmap', 'Roadmap'], ['cinemas', 'Reviews'], ['fileUploader', 'Import'],
+  ['calendar', 'Calendar'], ['meetings', 'Meetings'], ['tracker', 'Doc Tracker'],
+  ['roadmap', 'Roadmap'], ['fileUploader', 'Import'],
   ['jade', 'Jade'], ['members', 'Team'],
 ];
 
